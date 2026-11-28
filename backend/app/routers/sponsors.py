@@ -3,8 +3,7 @@ from collections import Counter
 from fastapi import APIRouter
 from sqlmodel import col, select
 
-from app.config import CONFIG
-from app.models import CreditLedger, Redemption, Reward, Session, Sponsor
+from app.models import CreditLedger, Redemption, Request, Reward, Session, Sponsor
 from app.routers.common import Db, get_or_404
 from app.schemas import DashboardOut, RewardCount, SponsorOut
 
@@ -28,8 +27,11 @@ def dashboard(sponsor_id: int, db: Db):
         if session_ids
         else []
     )
-    # nominal task length, so a short live demo call still counts as a full call
-    minutes = sum(CONFIG["duration_minutes"].get(s.type, 30) for s in sessions)
+    # planned task length, so a short live demo call still counts as a full call
+    req_ids = [s.request_id for s in sessions]
+    minutes = sum(
+        db.exec(select(Request.duration_minutes).where(col(Request.id).in_(req_ids))).all()
+    )
 
     redeemed = db.exec(
         select(Redemption, Reward)
@@ -45,7 +47,7 @@ def dashboard(sponsor_id: int, db: Db):
         credits_funded=funded,
         credits_remaining=sp.budget_credits - funded,
         credits_redeemed=sum(red.credits_spent for red, _ in redeemed),
-        hours_of_company=round(minutes / 60, 1),
+        hours_of_company=round(minutes / 60, 2),
         sessions_confirmed=len(sessions),
         seniors_reached=len({s.senior_id for s in sessions}),
         volunteers_supported=len({r.volunteer_id for r in earned}),

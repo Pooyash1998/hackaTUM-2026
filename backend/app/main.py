@@ -7,6 +7,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from app.db import create_db
 from app.routers import (
     admin,
+    board,
     coordinators,
     matches,
     requests,
@@ -42,7 +43,18 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-for r in (seniors, volunteers, coordinators, requests, matches, sessions, rewards, sponsors, admin):
+for r in (
+    seniors,
+    volunteers,
+    coordinators,
+    board,
+    requests,
+    matches,
+    sessions,
+    rewards,
+    sponsors,
+    admin,
+):
     app.include_router(r.router)
 
 

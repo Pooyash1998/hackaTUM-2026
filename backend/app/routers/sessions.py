@@ -3,8 +3,7 @@ from datetime import UTC, datetime
 from fastapi import APIRouter, HTTPException
 from sqlmodel import col, select
 
-from app import ledger
-from app.config import CONFIG
+from app import ledger, matching
 from app.models import Match, Request, Senior, Session, Volunteer
 from app.routers.common import Db, get_or_404
 from app.schemas import (
@@ -21,7 +20,7 @@ router = APIRouter(prefix="/sessions", tags=["sessions"])
 
 @router.post("", response_model=SessionOut)
 def start_session(body: SessionCreate, db: Db):
-    """Start a call or visit from an accepted match. Returns the existing open one if any."""
+    """Start a call, or check in to an in-person task. Returns the open one if any."""
     m = get_or_404(db, Match, body.match_id)
     if m.status != "accepted":
         raise HTTPException(409, "Accept the match before starting a session")
@@ -34,8 +33,8 @@ def start_session(body: SessionCreate, db: Db):
     if req.status == "done":
         raise HTTPException(409, "This request is already done")
     v = db.get(Volunteer, m.volunteer_id)
-    if not v.verified and req.type not in CONFIG["unverified_allowed_types"]:
-        raise HTTPException(403, "Unverified volunteers can only do calls")
+    if not v.verified and matching.needs_verified(req):
+        raise HTTPException(403, "Only verified volunteers can do in-person tasks")
     sess = Session(
         match_id=m.id,
         request_id=req.id,

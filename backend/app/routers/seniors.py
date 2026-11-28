@@ -24,6 +24,7 @@ def create_senior(body: SeniorCreate, db: Db):
         raise HTTPException(400, "Add at least one language")
     get_or_404(db, Coordinator, body.coordinator_id)
     senior = Senior(**body.model_dump())
+    senior.display_name = senior.display_name or senior.first_name
     db.add(senior)
     db.commit()
     db.refresh(senior)

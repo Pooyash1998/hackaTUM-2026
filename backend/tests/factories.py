@@ -2,6 +2,7 @@ from datetime import UTC, datetime
 
 from sqlmodel import Session as DB
 
+from app import tasks
 from app.models import Coordinator, Match, Request, Senior, Session, Sponsor, Volunteer
 
 THU = {"day": "thu", "start": "14:00", "end": "17:00"}
@@ -69,9 +70,22 @@ def volunteer(db: DB, **kw) -> Volunteer:
     return v
 
 
+CATEGORY_FOR = {"call": "chat", "visit": "visit", "event": "event"}
+
+
 def request(db: DB, sen: Senior, **kw) -> Request:
-    data = {"senior_id": sen.id, "type": "call", "language": "Swahili", "time_window": THU, **kw}
-    r = Request(**data)
+    """A task. `type` picks a matching category (call -> chat, visit, event)."""
+    kind = kw.pop("type", "call")
+    data = {
+        "senior_id": sen.id,
+        "category": CATEGORY_FOR[kind],
+        "mode": "",
+        "duration_minutes": 0,
+        "language": "Swahili",
+        "time_window": THU,
+        **kw,
+    }
+    r = tasks.apply_defaults(Request(**data), sen)
     db.add(r)
     db.commit()
     db.refresh(r)
@@ -93,7 +107,7 @@ def session(
         request_id=req.id,
         volunteer_id=vol.id,
         senior_id=sen.id,
-        type=kind,
+        type=req.type,
         started_at=when,
         ended_at=when,
         rating=rating,

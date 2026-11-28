@@ -14,9 +14,9 @@ from zoneinfo import ZoneInfo
 from sqlmodel import Session as DB
 from sqlmodel import SQLModel, select
 
-from app import ledger, matching
+from app import ledger, matching, tasks
 from app import seed_data as D
-from app.config import CONFIG, DAYS
+from app.config import CONFIG, DAY_NAMES, DAYS
 from app.db import engine, reset_db
 from app.models import (
     Coordinator,
@@ -37,15 +37,9 @@ C = CONFIG["credits"]
 BERLIN = ZoneInfo("Europe/Berlin")
 NAIROBI = ZoneInfo("Africa/Nairobi")
 
-NOTES = [
-    "Would love a chat about football",
-    "Prefers short calls in the afternoon",
-    "Speaks slowly, please be patient",
-    "Enjoys hearing about student life",
-    "Likes to talk about the grandchildren",
-    "Christmas is lonely this year, a friendly voice would help",
-    "",
-]
+REMOTE_MIX = [("chat", 70), ("reading", 15), ("tech", 8), ("letters", 7)]
+IN_PERSON_MIX = [("visit", 50), ("walk", 25), ("errands", 15), ("household", 10)]
+CATS = CONFIG["categories"]
 
 
 def slot(day: str, start: str, end: str) -> dict:
@@ -110,6 +104,8 @@ def build_seniors(rng: random.Random) -> list[Senior]:
             Senior(
                 id=i,
                 first_name=first,
+                display_name=D.DISPLAY_NAMES.get(first, first),
+                district=rng.choice(D.DISTRICTS.get(city, [""])),
                 age=age,
                 country=country_of(city),
                 city=city,
@@ -178,7 +174,7 @@ def build_volunteers(rng: random.Random) -> list[Volunteer]:
 
 
 def plan_history(rng, now, seniors, volunteers):
-    """List of (volunteer, senior, type, started_at, rating). rating None = awaiting confirm."""
+    """List of (volunteer, senior, category, started_at, rating). rating None = awaiting confirm."""
     vol = {v.name: v for v in volunteers}
     sen = {s.first_name: s for s in seniors}
     amani, grace = vol["Amani"], sen["Grace"]
@@ -192,11 +188,11 @@ def plan_history(rng, now, seniors, volunteers):
     plan = []
     # demo arc: Amani ends at 250, and her 4th weekly call with Grace (live) adds 10 + 40 = 300
     for k in range(1, 11):
-        plan.append((amani, sen["Herr Weber"], "call", at(k, 1, 15, 30, BERLIN), "up"))
+        plan.append((amani, sen["Herbert"], "chat", at(k, 1, 15, 30, BERLIN), "up"))
     for k in (1, 2, 3):
-        plan.append((amani, grace, "call", at(k, 3, 15, 30, NAIROBI), "up"))
-        plan.append((amani, sen["Mehmet"], "call", at(k, 3, 16, 30, BERLIN), "up"))
-    plan.append((amani, sen["Hans"], "call", at(5, 6, 11, 0, BERLIN), "up"))
+        plan.append((amani, grace, "chat", at(k, 3, 15, 30, NAIROBI), "up"))
+        plan.append((amani, sen["Mehmet"], "chat", at(k, 3, 16, 30, BERLIN), "up"))
+    plan.append((amani, sen["Hans"], "chat", at(5, 6, 11, 0, BERLIN), "up"))
 
     # recurring weekly pairs; nobody else has history with Grace
     others = [s for s in seniors if s.id != grace.id]
@@ -218,7 +214,7 @@ def plan_history(rng, now, seniors, volunteers):
             end = rng.choice([0, 1] if champ else [0, 0, 1, 1, 2, 3])
             start = min(WEEKS - 1, end + length - 1)
             visit = v.verified and v.city == s.city and rng.random() < 0.5
-            kind = "visit" if visit else "call"
+            kind = rng.choices(*zip(*(IN_PERSON_MIX if visit else REMOTE_MIX), strict=True))[0]
             day, hh = rng.randrange(7), rng.choice([10, 11, 14, 15, 16, 17])
             mm = rng.choice([0, 15, 30, 45])
             tz = matching.tz_for(s.country)
@@ -241,18 +237,177 @@ def plan_history(rng, now, seniors, volunteers):
         ]
         ts = at(rng.choice([0, 1, 2]), 5, 14, 0, BERLIN)
         if helpers and ts < cutoff:
-            plan.append((rng.choice(helpers), s, "event", ts, "up"))
+            plan.append((rng.choice(helpers), s, rng.choice(["event", "christmas"]), ts, "up"))
             events += 1
         if events >= 10:
             break
 
     # a few ended calls waiting for confirmation (not for Grace's coordinator)
-    waiting = [p for p in pairs if p[1].coordinator_id != grace.coordinator_id and p[2] == "call"]
+    waiting = [p for p in pairs if p[1].coordinator_id != grace.coordinator_id and p[2] == "chat"]
     for v, s, _ in rng.sample(waiting, 4):
-        plan.append((v, s, "call", now - timedelta(hours=rng.randint(2, 20)), None))
+        plan.append((v, s, "chat", now - timedelta(hours=rng.randint(2, 20)), None))
 
     plan.sort(key=lambda p: p[3])
     return plan
+
+
+# ---------- tasks ----------
+
+
+def template_fits(cond: str | None, senior: Senior, org: str) -> bool:
+    if cond is None:
+        return True
+    return {
+        "football": any("football" in i for i in senior.interests),
+        "migrant": senior.country == "Germany" and senior.languages[0] != "German",
+        "wheelchair": "wheelchair" in senior.accessibility_needs,
+        "eyesight": "poor_eyesight" in senior.accessibility_needs,
+        "carehome": any(w in org for w in ("heim", "Pflege", "Seniorenzentrum")),
+    }.get(cond, False)
+
+
+def task_text(rng, senior: Senior, cat: str, starts_at: datetime, org: str, lang: str):
+    region = "de" if senior.country == "Germany" else "ke"
+    options = [
+        t for t in D.TEMPLATES[cat] if t[0] in ("any", region) and template_fits(t[1], senior, org)
+    ]
+    if not options:
+        return None
+    _, _, title, desc = rng.choice(options)
+    name = senior.first_name
+    if senior.display_name and senior.display_name != name and rng.random() < 0.5:
+        name = senior.display_name
+    local = starts_at.astimezone(matching.tz_for(senior.country))
+    fill = {
+        "name": name,
+        "lang": lang,
+        "interest": rng.choice(senior.interests),
+        "day": DAY_NAMES[DAYS[local.weekday()]],
+        "org": org,
+    }
+    return title.format(**fill), desc.format(**fill)
+
+
+def make_task(rng, senior, cat, starts_at, org, lang, task_id, title=None, desc=None) -> Request:
+    if title is None:
+        text = task_text(rng, senior, cat, starts_at, org, lang)
+        title, desc = text or (f"{CATS[cat]['label']} with {senior.first_name}", "")
+    req = Request(
+        id=task_id,
+        senior_id=senior.id,
+        category=cat,
+        title=title,
+        description=desc or "",
+        mode="",
+        language=lang,
+        starts_at=starts_at,
+        duration_minutes=0,
+    )
+    return tasks.apply_defaults(req, senior)
+
+
+def pick_start(rng, now: datetime, senior: Senior, cat: str) -> datetime:
+    tz = matching.tz_for(senior.country)
+    if cat == "evening":
+        hour = rng.choice([18, 19])
+    elif cat in ("event", "christmas"):
+        hour = rng.choice([14, 15, 16])
+    else:
+        hour = rng.choice([9, 10, 11, 14, 15, 16, 17])
+    day = now.astimezone(tz).date() + timedelta(days=rng.randint(0, 13))
+    start = datetime.combine(day, time(hour, rng.choice([0, 30])), tz)
+    if start < now + timedelta(hours=2):
+        start += timedelta(days=1)
+    return start.astimezone(UTC)
+
+
+def open_tasks(rng, now, seniors, org, first_id: int) -> list[Request]:
+    """300 to 400 open tasks over the next 14 days."""
+    out: list[Request] = []
+
+    def add(s, cat, starts_at, title=None, desc=None, lang=None):
+        lang = lang or s.languages[0]
+        if lang == s.languages[0] and s.country == "Kenya" and CATS[cat]["mode"] == "remote":
+            if "English" in s.languages and rng.random() < 0.3:
+                lang = "English"
+        req = make_task(rng, s, cat, starts_at, org[s.coordinator_id], lang, first_id + len(out))
+        if title:
+            req.title, req.description = title, desc
+        req.created_at = now - timedelta(hours=rng.randint(1, 72))
+        out.append(req)
+
+    keys = list(CATS)
+    for s in seniors:
+        if s.first_name == "Grace":
+            # the demo card: next Thursday 15:30 in Nairobi
+            local = now.astimezone(NAIROBI)
+            days = (3 - local.weekday()) % 7 or 7
+            start = datetime.combine(local.date() + timedelta(days=days), time(15, 30), NAIROBI)
+            add(s, "chat", start.astimezone(UTC), *D.GRACE_CHAT, lang="Swahili")
+        for cat, title, desc in D.SPECIAL_TASKS.get(s.first_name, []):
+            add(s, cat, pick_start(rng, now, s, cat), title, desc)
+        if s.first_name == "Jena":
+            for _ in range(3):
+                start = pick_start(rng, now, s, "evening")
+                day = DAY_NAMES[DAYS[start.astimezone(BERLIN).weekday()]]
+                title, desc = D.JENA_EVENING
+                add(s, "evening", start, title.format(day=day), desc)
+        if s.first_name == "Grace":
+            continue
+        weights = [D.CATEGORY_WEIGHTS[s.country][k] for k in keys]
+        # Amani's other regulars only post in-person tasks, so Grace stays her top card
+        in_person_only = s.first_name in ("Mehmet", "Hans")
+        titles = {r.title for r in out if r.senior_id == s.id}
+        want, tries = rng.randint(4, 6), 0
+        while sum(r.senior_id == s.id for r in out) < want and tries < 40:
+            tries += 1
+            cat = rng.choices(keys, weights)[0]
+            if in_person_only and CATS[cat]["mode"] == "remote":
+                continue
+            start = pick_start(rng, now, s, cat)
+            text = task_text(rng, s, cat, start, org[s.coordinator_id], s.languages[0])
+            if not text or text[0] in titles:
+                continue
+            titles.add(text[0])
+            add(s, cat, start, *text)
+    return out
+
+
+def pending_approvals(rng, tasks_open, seniors, volunteers, first_id, now) -> list[Match]:
+    """Verified volunteers waiting for a coordinator's yes on in-person tasks."""
+    by_id = {s.id: s for s in seniors}
+    lukas = next(v for v in volunteers if v.name == "Lukas")
+    out = []
+    candidates = [t for t in tasks_open if t.mode == "in_person"]
+    herbert = [t for t in candidates if t.title == "Help Herbert hang his Christmas lights"]
+    rng.shuffle(candidates)
+    for t in herbert + candidates:
+        if len(out) >= 9 or t.status != "open":
+            continue
+        s = by_id[t.senior_id]
+        helpers = [
+            v
+            for v in volunteers
+            if v.verified and v.city == s.city and t.language in v.languages and v.name != "Amani"
+        ]
+        if not helpers:
+            continue
+        v = lukas if t in herbert else rng.choice(helpers)
+        cand = matching.score_candidate(v, s, t, False, 25, now)
+        out.append(
+            Match(
+                id=first_id + len(out),
+                request_id=t.id,
+                volunteer_id=v.id,
+                score=cand.score,
+                reason=cand.reason,
+                breakdown=cand.breakdown,
+                status="pending_approval",
+                created_at=now - timedelta(hours=rng.randint(1, 30)),
+            )
+        )
+        t.status = "claimed"
+    return out
 
 
 # ---------- seed ----------
@@ -273,6 +428,7 @@ def seed(db: DB, now: datetime | None = None) -> dict:
         for i, (n, o, c, r, _) in enumerate(D.COORDINATORS, start=1)
     ]
     radius = {c.id: c.visit_radius_km for c in coords}
+    org = {c.id: c.organisation for c in coords}
     seniors = build_seniors(rng)
     volunteers = build_volunteers(rng)
     sponsors = [
@@ -293,7 +449,7 @@ def seed(db: DB, now: datetime | None = None) -> dict:
     bonuses = defaultdict(int)
     met = set()
 
-    def earn(v, s, sess, amount, kind, reason, when) -> bool:
+    def earn(v, s, req, sess, amount, kind, reason, when) -> bool:
         week = ledger.week_bounds(when)[0]
         amount = min(amount, max(0, C["weekly_cap"] - earned[(v.id, week)]))
         if amount <= 0:
@@ -301,7 +457,7 @@ def seed(db: DB, now: datetime | None = None) -> dict:
         sp = next(
             (
                 x
-                for x in ledger.sponsor_order(sponsors, s, sess.type)
+                for x in ledger.sponsor_order(sponsors, s, req.category)
                 if x.budget_credits - issued[x.id] >= amount
             ),
             None,
@@ -326,18 +482,12 @@ def seed(db: DB, now: datetime | None = None) -> dict:
         last_earn[v.id] = when
         return True
 
-    for v, s, kind, ts, rating in plan_history(rng, now, seniors, volunteers):
+    for v, s, cat, ts, rating in plan_history(rng, now, seniors, volunteers):
         n = len(requests) + 1
         lang = next(x for x in s.languages if x in v.languages)
-        req = Request(
-            id=n,
-            senior_id=s.id,
-            type=kind,
-            language=lang,
-            time_window=s.availability[0],
-            status="done" if rating else "matched",
-            created_at=ts - timedelta(days=1),
-        )
+        req = make_task(rng, s, cat, ts, org[s.coordinator_id], lang, n)
+        req.status = "done" if rating else "claimed"
+        req.created_at = ts - timedelta(days=rng.randint(1, 4))
         cand = matching.score_candidate(
             v, s, req, (v.id, s.id) in met, radius[s.coordinator_id], ts
         )
@@ -357,7 +507,7 @@ def seed(db: DB, now: datetime | None = None) -> dict:
             request_id=n,
             volunteer_id=v.id,
             senior_id=s.id,
-            type=kind,
+            type=req.type,
             started_at=ts,
             ended_at=ts + timedelta(minutes=rng.randint(25, 45)),
             confirmed_by=s.coordinator_id if rating else None,
@@ -372,20 +522,20 @@ def seed(db: DB, now: datetime | None = None) -> dict:
             continue
         # same rules as ledger.award_session
         when = ts + timedelta(hours=1)
-        earn(v, s, sess, C[kind], "earn", ledger.earn_reason(kind, s.first_name), when)
+        earn(v, s, req, sess, req.credits, "earn", req.title, when)
         met.add((v.id, s.id))
         weeks[(v.id, s.id)].add(ledger.week_bounds(ts)[0])
         if len(weeks[(v.id, s.id)]) // C["continuity_sessions"] > bonuses[(v.id, s.id)]:
             reason = ledger.bonus_reason(s.first_name)
-            if earn(v, s, sess, C["continuity_bonus"], "bonus", reason, when):
+            if earn(v, s, req, sess, C["continuity_bonus"], "bonus", reason, when):
                 bonuses[(v.id, s.id)] += 1
 
     # past redemptions; Amani keeps her balance for the live demo
     order = [v for v in volunteers if v.name != "Amani"]
     order.sort(key=lambda v: -balance[v.id])  # big savers first, so tablets and laptops appear
-    for v in order:
+    for rank_no, v in enumerate(order):
         for chance in (0.5, 0.35):
-            if len(redemptions) >= 60 or rng.random() > chance:
+            if len(redemptions) >= 60 or (rank_no >= 3 and rng.random() > chance):
                 break
             options = [
                 (r, w)
@@ -394,7 +544,7 @@ def seed(db: DB, now: datetime | None = None) -> dict:
             ]
             if not options:
                 break
-            if rng.random() < 0.5:
+            if rank_no < 3 or rng.random() < 0.5:
                 r = options[-1][0]  # saved up for the best thing they can afford
             else:
                 r = rng.choices([o[0] for o in options], [o[1] for o in options])[0]
@@ -424,6 +574,11 @@ def seed(db: DB, now: datetime | None = None) -> dict:
             balance[v.id] -= r.credit_price
             r.stock -= 1
 
+    board_tasks = open_tasks(rng, now, seniors, org, len(requests) + 1)
+    requests += board_tasks
+    approvals = pending_approvals(rng, board_tasks, seniors, volunteers, len(matches) + 1, now)
+    matches += approvals
+
     for model, objs in (
         (Coordinator, coords),
         (Senior, seniors),
@@ -439,23 +594,12 @@ def seed(db: DB, now: datetime | None = None) -> dict:
         bulk(db, model, objs)
     db.commit()
 
-    # open requests with offers waiting, never offered to Amani so her inbox stays clean
+    # "Picked for you" offers on part of the board, never to Amani so her board stays clean
     amani_id = next(v.id for v in volunteers if v.name == "Amani")
     offers = 0
-    open_for = rng.sample([s for s in seniors if s.first_name != "Grace"], 14)
-    for s in open_for:
-        req = Request(
-            senior_id=s.id,
-            type="visit" if rng.random() < 0.25 else "call",
-            language=s.languages[0],
-            time_window=s.availability[0],
-            note=rng.choice(NOTES),
-            created_at=now - timedelta(hours=rng.randint(1, 48)),
-        )
-        db.add(req)
-        db.commit()
-        db.refresh(req)
-        offers += len(matching.create_offers(db, req, now, exclude={amani_id}))
+    open_ids = [t.id for t in board_tasks if t.status == "open" and t.senior_id != 1]
+    for tid in rng.sample(open_ids, 45):
+        offers += len(matching.create_offers(db, db.get(Request, tid), now, exclude={amani_id}))
 
     return {
         "coordinators": len(coords),
@@ -466,7 +610,8 @@ def seed(db: DB, now: datetime | None = None) -> dict:
         "sessions": len(sessions),
         "ledger_rows": len(rows),
         "redemptions": len(redemptions),
-        "open_requests": len(open_for),
+        "open_tasks": sum(t.status == "open" for t in board_tasks),
+        "pending_approvals": len(approvals),
         "open_offers": offers,
         "seconds": round(perf_counter() - t0, 2),
     }

@@ -77,7 +77,7 @@ def test_continuity_boost_wins(db):
     ranked = matching.rank(db, f.request(db, grace), WINTER)
     assert names(ranked) == ["Old", "New"]
     assert ranked[0].breakdown["continuity"] == 1.0
-    assert ranked[0].reason.startswith("Met Grace before")
+    assert ranked[0].reason.startswith("Speaks Swahili")
 
 
 def test_badly_rated_session_gives_no_continuity(db):
@@ -122,7 +122,7 @@ def test_max_open_offers_per_volunteer(db):
         assert len(matching.create_offers(db, f.request(db, grace), WINTER)) == 1
     req = f.request(db, grace)
     assert matching.create_offers(db, req, WINTER) == []
-    assert req.status == "unmatched"
+    assert req.status == "open"  # stays on the board
 
 
 def test_offers_per_request_limit(db):
@@ -141,9 +141,7 @@ def test_amani_ranks_first_for_grace(seeded_db):
     for ref in (WINTER, SUMMER, None):
         ranked = matching.rank(db, req, ref)
         assert ranked[0].volunteer.name == "Amani"
-        assert (
-            ranked[0].reason == "Met Grace before, speaks Swahili, likes football, free Thursdays"
-        )
+        assert ranked[0].reason == "Speaks Swahili, likes football, free Thursdays"
     offers = matching.create_offers(db, req)
     amani = db.exec(select(Volunteer).where(Volunteer.name == "Amani")).one()
     assert offers[0].volunteer_id == amani.id

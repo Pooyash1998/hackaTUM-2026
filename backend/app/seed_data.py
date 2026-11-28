@@ -42,7 +42,7 @@ REWARDS = [
     ("School supplies", "Books, pens and a backpack", "supplies", 50, 300),
     ("Online course fees", "Fees for one online course of your choice", "course", 120, 100),
     ("Tablet", "A 10-inch tablet for school and video calls", "tablet", 300, 40),
-    ("Laptop", "A refurbished laptop for studying", "laptop", 800, 10),
+    ("Laptop", "A refurbished laptop for studying", "laptop", 700, 10),
 ]
 # weights for past redemptions, same order as REWARDS
 REWARD_WEIGHTS = [35, 28, 14, 17, 6]
@@ -55,7 +55,8 @@ def s(day, start, end):
 # first_name, age, city, languages, interests, needs, preferred slots (local time)
 SENIORS = [
     ("Grace", 79, "Kiambu", ["Swahili", "Kikuyu"], ["football", "radio dramas", "gardening"], ["poor_eyesight"], [s("thu", "14:00", "17:00")]),
-    ("Herr Weber", 84, "Munich", ["German"], ["chess", "history", "football"], ["wheelchair"], [s("tue", "15:00", "17:00"), s("thu", "10:00", "12:00")]),
+    ("Herbert", 84, "Munich", ["German"], ["chess", "history", "football"], ["wheelchair"], [s("tue", "15:00", "17:00"), s("thu", "10:00", "12:00")]),
+    ("Jena", 78, "Berlin", ["German", "English"], ["crime novels", "radio plays", "gardening"], [], [s("fri", "18:00", "22:00"), s("sat", "18:00", "22:00")]),
     ("Achieng", 82, "Kisumu", ["Luo", "Swahili", "English"], ["church music", "fishing", "storytelling"], ["hearing_loss"], [s("mon", "10:00", "13:00")]),
     ("Fatma", 76, "Berlin", ["Turkish", "German"], ["cooking", "family", "gardening"], [], [s("mon", "16:00", "19:00")]),
     ("Otieno", 88, "Nairobi", ["Swahili", "Luo"], ["politics", "news", "draughts"], ["hearing_loss"], [s("thu", "16:00", "19:00")]),
@@ -176,4 +177,150 @@ NEEDS = ["poor_eyesight", "hearing_loss", "wheelchair", "dementia", "sign_langua
 SKILLS = ["low_vision_support", "hearing_loss_support", "dementia_experience",
           "mobility_assistance", "sign_language"]
 
+# how seniors are addressed when it differs from the first name
+DISPLAY_NAMES = {"Herbert": "Herr Weber"}
+
+DISTRICTS = {
+    "Munich": ["Schwabing", "Haidhausen", "Sendling", "Pasing", "Giesing"],
+    "Berlin": ["Kreuzberg", "Neukoelln", "Wedding", "Pankow", "Charlottenburg"],
+    "Hamburg": ["Altona", "Eimsbuettel", "Barmbek", "Wandsbek"],
+    "Cologne": ["Ehrenfeld", "Nippes", "Suedstadt", "Deutz"],
+    "Frankfurt": ["Bornheim", "Sachsenhausen", "Bockenheim", "Nordend"],
+    "Nairobi": ["Kasarani", "Westlands", "Eastlands", "Kawangware", "Langata"],
+    "Mombasa": ["Likoni", "Nyali", "Old Town", "Kisauni"],
+    "Kisumu": ["Nyalenda", "Kondele", "Manyatta"],
+    "Nakuru": ["Bondeni", "Lanet", "Shabab"],
+}
+
+# how often each category is posted, Germany and Kenya
+CATEGORY_WEIGHTS = {
+    "Germany": {"chat": 15, "reading": 10, "tech": 10, "letters": 8, "visit": 12, "walk": 8,
+                "errands": 8, "household": 7, "appointment": 6, "christmas": 9, "evening": 4,
+                "event": 6},
+    "Kenya": {"chat": 30, "reading": 15, "tech": 15, "letters": 14, "visit": 8, "walk": 5,
+              "errands": 5, "household": 3, "appointment": 3, "christmas": 3, "evening": 2,
+              "event": 3},
+}
+
+# category -> [(region, condition, title, description)]. region: de, ke or any.
+# Placeholders: {name} {lang} {interest} {day} {org}. Conditions: see seed.template_fits.
+TEMPLATES = {
+    "chat": [
+        ("any", None, "Weekly chat with {name}", "{name} enjoys a relaxed half hour of conversation. Ask about {interest} and how the week went."),
+        ("any", None, "{name} would like to chat in {lang}", "{name} rarely gets to speak {lang} these days. A friendly voice once a week makes a big difference."),
+        ("any", None, "Afternoon chat about {interest} with {name}", "{name} loves talking about {interest} and has plenty of stories to share."),
+        ("any", "football", "Talk football with {name}", "{name} follows every match. Chat about the weekend results and the table."),
+        ("any", None, "Christmas phone call with {name}", "The holidays are quiet for {name} this year. Share stories and Christmas plans."),
+        ("de", None, "Coffee-time call with {name}", "{name} has a coffee at this time every day and would love some company on the line."),
+        ("de", "migrant", "Chat in {lang} with {name}", "{name} moved to Germany decades ago and misses chatting in {lang}. Talk about home, food and family."),
+        ("ke", None, "Say hello to {name} in {lang}", "{name} lives alone and rarely has visitors. A short call in {lang} would brighten the day."),
+        ("ke", None, "Chat with {name} about the old days", "{name} likes hearing about young people's lives and telling stories from the past."),
+    ],
+    "reading": [
+        ("any", "football", "Read the football results to {name}", "{name} cannot read the small print any more. Go through the weekend results and the table together."),
+        ("any", None, "Read the newspaper aloud to {name}", "{name} likes to keep up with the news. Read a few articles and talk them over."),
+        ("any", None, "Read a chapter of a book to {name}", "{name} is halfway through a novel but tires quickly. Read the next chapter aloud."),
+        ("de", None, "Play a quiz game with {name}", "A gentle general knowledge quiz over video. {name} loves to win."),
+        ("de", None, "Play cards over video with {name}", "{name} has a deck ready. A round of Rommé over video, rules explained on the way."),
+        ("ke", None, "Read the church newsletter to {name}", "{name} misses church news since the eyes got weaker. Read this week's newsletter aloud."),
+        ("ke", None, "Play draughts over video with {name}", "{name} has a board at home and a grandchild to move the pieces. Play a game together."),
+    ],
+    "tech": [
+        ("any", None, "Show {name} how to video call the grandchildren", "{name} has a new tablet and wants to see the grandchildren. Walk through the video call app step by step."),
+        ("any", None, "Make the phone text bigger for {name}", "{name} struggles to read the phone screen. Adjust the font size and ringtone volume together."),
+        ("any", None, "Set up voice messages with {name}", "{name} finds typing hard. Show how to send voice messages to family."),
+        ("de", None, "Online banking basics for {name}", "Explain how the bank app works. Never ask for or type in a PIN, {name} does that alone."),
+        ("de", None, "Help {name} book a train ticket online", "{name} wants to visit family for Christmas. Go through the booking site together."),
+        ("ke", None, "Show {name} how to video call family abroad", "Family in Canada wants to see {name}. Help set up a video call and try the first one together."),
+        ("ke", None, "Help {name} use mobile money safely", "{name} wants to send money to family by phone. Explain the steps and how to spot scams. Never ask for the PIN."),
+    ],
+    "letters": [
+        ("de", "migrant", "Translate a letter from the health insurance for {name}", "{name} received a letter in German and is not sure what it says. Translate it into {lang} and explain."),
+        ("de", "migrant", "Help {name} understand a letter from the city", "An official letter arrived. Read it together and explain it in {lang}. No legal advice."),
+        ("de", None, "Help {name} fill in a pension form", "Go through the form together and explain each question. {name} decides what to write."),
+        ("any", None, "Write Christmas cards with {name}", "{name} dictates, you write. Cards for family and old friends, sent by post."),
+        ("any", None, "Help {name} write to an old friend", "{name} wants to reconnect with a school friend. Help put it into a warm letter."),
+        ("ke", None, "Explain a hospital letter to {name}", "{name} got a letter from the hospital and wants to understand it. Explain, do not advise."),
+        ("ke", None, "Help {name} write a letter to the county office", "{name} needs to ask about a document. Help put the letter into clear words. No legal or money decisions."),
+    ],
+    "visit": [
+        ("any", None, "Coffee and a chat with {name}", "Drop by for coffee and conversation. {name} enjoys talking about {interest}."),
+        ("any", None, "Afternoon company for {name}", "{name} spends most afternoons alone. An hour of company and a game of cards would be lovely."),
+        ("de", None, "Look through photo albums with {name}", "{name} has boxes of old photos and loves telling the stories behind them."),
+        ("de", "carehome", "Visit {name} at the care home", "Staff say {name} lights up with visitors. Meet in the common room for an hour."),
+        ("ke", None, "Visit {name} for tea", "Sit with {name} for tea and stories. The coordinator will explain the way."),
+    ],
+    "walk": [
+        ("any", "wheelchair", "Wheelchair outing in the park with {name}", "{name} would love some fresh air. Push the wheelchair along flat paths in the park nearby."),
+        ("any", None, "Slow walk around the neighbourhood with {name}", "A slow walk with a stop on a bench. Go at {name}'s pace."),
+        ("de", None, "Walk the dog with {name}", "The dog needs a longer walk than {name} can manage alone. Go together."),
+        ("de", None, "Feed the ducks at the lake with {name}", "A short outing to the lake. {name} brings the bread, you bring the company."),
+        ("ke", None, "Walk to the market with {name}", "{name} likes to see the market but should not go alone. Walk there and back together."),
+    ],
+    "errands": [
+        ("any", None, "Pick up {name}'s prescription at the pharmacy", "The prescription is ready. Pick it up and bring it over. {name} pays the pharmacy, never you."),
+        ("any", None, "Post a parcel for {name}", "A Christmas parcel for the grandchildren needs to go to the post office. {name} pays the postage."),
+        ("de", None, "Weekly grocery shopping for {name}", "The shopping list is ready. {name} pays the shop directly, keep the receipt."),
+        ("de", None, "Return library books for {name}", "Three books are due back. Return them and pick up the ones on hold."),
+        ("ke", None, "Buy groceries at the market for {name}", "{name} has a short list for the market. {name} pays, you carry."),
+    ],
+    "household": [
+        ("any", None, "Water and repot plants with {name}", "The plants need bigger pots. Light work and good company."),
+        ("any", None, "Sort old papers with {name}", "{name} wants to tidy a cupboard of old papers. Help sort, {name} decides what to keep."),
+        ("de", None, "Help {name} hang new curtains", "New curtains need hanging. A two-step ladder at most."),
+        ("de", None, "Change light bulbs for {name}", "Two bulbs are out in the hallway. Bulbs only, no electrical work."),
+        ("ke", None, "Help {name} tidy the garden", "Light weeding and watering in the garden. No heavy lifting."),
+    ],
+    "appointment": [
+        ("any", None, "Accompany {name} to the bank", "{name} has an appointment at the bank. You come along for company, {name} decides."),
+        ("de", None, "Go with {name} to the doctor", "{name} has a check-up and feels calmer with company. You accompany, {name} and the doctor decide."),
+        ("de", None, "Accompany {name} to the town hall", "{name} needs a new ID card. Wait together and help find the right office."),
+        ("de", "eyesight", "Accompany {name} to the eye doctor", "After the drops {name} cannot see well. Walk there and back together."),
+        ("ke", None, "Go with {name} to the clinic", "{name} has a clinic appointment. Help with the queue and keep company."),
+    ],
+    "christmas": [
+        ("any", None, "Decorate the Christmas tree with {name}", "{name} has the decorations ready but cannot reach the top. Decorate together, short ladder only."),
+        ("de", None, "Help {name} hang the Christmas lights", "{name} wants the window lights up before the next Advent Sunday. Two-step ladder at most."),
+        ("de", None, "Bake Christmas biscuits with {name}", "{name} has an old family recipe for Plaetzchen. Bake a tray together."),
+        ("de", None, "Go to the Christmas market with {name}", "{name} has not been to the Christmas market in years. A slow stroll, mulled wine optional."),
+        ("ke", None, "Help {name} get ready for Christmas visitors", "Family is coming home for Christmas. Help {name} decorate and plan the meal."),
+    ],
+    "evening": [
+        ("any", None, "Keep {name} company on {day} evening", "{name} does not like being alone in the evenings. Watch TV, chat or play cards. Non-medical only."),
+        ("de", None, "Board games evening with {name}", "{name} loves board games but has nobody to play with after dinner. Non-medical only."),
+        ("ke", None, "Evening company for {name} while the family is out", "The family has an evening function. Sit with {name} until they are back. Non-medical only."),
+    ],
+    "event": [
+        ("de", "carehome", "Help at the care home Christmas party", "{org} hosts its Christmas party. Serve cake and sit with residents like {name}."),
+        ("de", "carehome", "Music afternoon at the care home", "Sing along to the old songs and keep residents like {name} company."),
+        ("de", "carehome", "Bingo afternoon with {name} and friends", "Help call numbers and cheer on the winners at {org}."),
+        ("ke", None, "Help at the elders' Christmas lunch", "{org} holds a Christmas lunch for elders. Help serve and keep {name} company."),
+    ],
+}
+
+JENA_EVENING = (
+    "Keep Jena company on {day} evening while her daughter works a night shift",
+    "Jena's daughter works nights at the hospital. Keep Jena company until she is settled for the night. Non-medical: no medication or personal care, her daughter stays reachable by phone.",
+)
+
+# fmt: on
+
+# fmt: off
+# hand-written open tasks: senior -> [(category, title, description)]
+SPECIAL_TASKS = {
+    "Herbert": [
+        ("reading", "Read the football results to Herr Weber", "Herr Weber follows FC Bayern but cannot read the small print any more. Go through the results and the table together."),
+        ("christmas", "Help Herbert hang his Christmas lights", "Herbert wants his window lights up for Advent. He directs from his wheelchair, you do the reaching. Two-step ladder at most."),
+    ],
+    "Fatma": [
+        ("errands", "Pick up Fatma's prescription at the pharmacy", "The prescription is ready at the pharmacy around the corner. Fatma pays the pharmacy, never you."),
+    ],
+    "Wanjiku": [
+        ("tech", "Show Wanjiku how to video call her grandson in Canada", "Wanjiku's grandson moved to Canada and she has never seen his flat. Help set up a video call on her phone and try it together."),
+    ],
+    "Grace": [
+        ("visit", "Visit Grace for tea", "Grace loves company and a cup of chai. Sit with her for an hour and talk about football and her garden."),
+    ],
+}
+GRACE_CHAT = ("Weekly Swahili chat with Grace", "Grace, 79, lives alone near Nairobi and loves football. Chat in Swahili about her week and the latest matches. Her eyesight is poor, so a phone or video call is perfect.")
 # fmt: on
