@@ -9,6 +9,7 @@ from app.models import CreditLedger, Reward, Senior, Volunteer
 from tests import factories as f
 
 C = CONFIG["credits"]
+CALL = CONFIG["categories"]["chat"]["credits"]
 
 
 def setup_pair(db):
@@ -30,7 +31,7 @@ def test_balance_is_sum_of_rows(db):
     confirm_up(db, vol, sen, now - timedelta(weeks=2))
     confirm_up(db, vol, sen, now - timedelta(weeks=1))
     rows = db.exec(select(CreditLedger).where(CreditLedger.volunteer_id == vol.id)).all()
-    assert ledger.balance(db, vol.id) == sum(r.amount for r in rows) == 2 * C["call"]
+    assert ledger.balance(db, vol.id) == sum(r.amount for r in rows) == 2 * CALL
     assert all(r.sponsor_id == sp.id for r in rows)
 
 
@@ -44,7 +45,7 @@ def test_weekly_cap(db):
     assert awards[4].total == 0
     # next week the cap resets
     confirm_up(db, vol, sen, when + timedelta(weeks=1))
-    assert ledger.balance(db, vol.id) == C["weekly_cap"] + C["call"]
+    assert ledger.balance(db, vol.id) == C["weekly_cap"] + CALL
 
 
 def test_continuity_bonus_after_four_weekly_sessions(db):
@@ -52,7 +53,7 @@ def test_continuity_bonus_after_four_weekly_sessions(db):
     start = datetime.now(UTC) - timedelta(weeks=4)
     bonuses = [confirm_up(db, vol, sen, start + timedelta(weeks=i)).bonus for i in range(4)]
     assert bonuses == [False, False, False, True]
-    assert ledger.balance(db, vol.id) == 4 * C["call"] + C["continuity_bonus"]
+    assert ledger.balance(db, vol.id) == 4 * CALL + C["continuity_bonus"]
     # same week again does not add another bonus
     assert not confirm_up(db, vol, sen, start + timedelta(weeks=3)).bonus
 
@@ -78,7 +79,7 @@ def test_redemption_fails_on_insufficient_balance(db):
     with pytest.raises(ledger.LedgerError) as err:
         ledger.redeem(db, vol.id, reward.id)
     assert err.value.status_code == 400
-    assert ledger.balance(db, vol.id) == C["call"]
+    assert ledger.balance(db, vol.id) == CALL
 
 
 def test_redemption_writes_negative_row(seeded_db):

@@ -5,9 +5,10 @@ from typing import Literal
 
 from pydantic import BaseModel, Field, field_validator
 from sqlmodel import Session as DB
-from sqlmodel import select
+from sqlmodel import col, select
 
 from app.config import CONFIG, DAY_NAMES, DAYS
+from app.matching import tz_for
 from app.models import (
     Coordinator,
     CreditLedger,
@@ -43,9 +44,11 @@ class TimeWindow(BaseModel):
 
 class SeniorCreate(BaseModel):
     first_name: str
+    display_name: str | None = None
     age: int | None = None
     country: str
     city: str = ""
+    district: str = ""
     lat: float | None = None
     lon: float | None = None
     languages: list[str]
@@ -71,12 +74,28 @@ class VolunteerCreate(BaseModel):
 
 
 class RequestCreate(BaseModel):
+    """A task. Give starts_at (UTC) or a weekly time_window (senior's local time)."""
+
     senior_id: int
-    type: TaskType = "call"
+    category: str = "chat"
+    title: str = ""
+    description: str = ""
+    mode: Literal["remote", "in_person"] | None = None  # defaults to the category's mode
+    type: TaskType | None = None  # legacy: "visit" or "event" picks that category
     language: str | None = None  # defaults to the senior's first language
-    time_window: TimeWindow
+    starts_at: datetime | None = None
+    duration_minutes: int | None = None
+    time_window: TimeWindow | None = None
     note: str = ""
     radius_km: float | None = None
+    city: str = ""
+    district: str = ""
+    lat: float | None = None
+    lon: float | None = None
+
+
+class ClaimBody(BaseModel):
+    volunteer_id: int
 
 
 class SessionCreate(BaseModel):
@@ -114,9 +133,11 @@ class SponsorOut(BaseModel):
 class SeniorOut(BaseModel):
     id: int
     first_name: str
+    display_name: str | None
     age: int | None
     country: str
     city: str
+    district: str
     languages: list[str]
     interests: list[str]
     accessibility_needs: list[str]
@@ -138,12 +159,47 @@ class VolunteerOut(BaseModel):
     skills: list[str]
 
 
+class CategoryOut(BaseModel):
+    key: str
+    label: str
+    credits: int
+    mode: str
+    duration_minutes: int
+    requires_verified: bool
+    safety_note: str
+
+
 class RequestOut(BaseModel):
+    """A task. Times in time_label and time_window are the senior's local time."""
+
     id: int
     senior_id: int
     senior_first_name: str
+    senior_display_name: str
+    senior_age: int | None
+    senior_country: str
+    senior_city: str
+    senior_languages: list[str]
+    senior_interests: list[str]
+    senior_accessibility_needs: list[str]
+    coordinator_id: int
+    coordinator_organisation: str
+    category: str
+    category_label: str
+    title: str
+    description: str
+    safety_note: str
+    mode: str
     type: str
     language: str
+    starts_at: datetime | None
+    duration_minutes: int
+    credits: int
+    requires_verified: bool
+    city: str
+    district: str
+    lat: float | None
+    lon: float | None
     time_window: dict
     time_label: str
     note: str
@@ -151,8 +207,30 @@ class RequestOut(BaseModel):
     created_at: datetime
 
 
+class BoardTask(RequestOut):
+    score: float
+    reason: str
+    distance_km: float | None
+    eligible: bool
+    locked_reason: str | None
+    picked_for_you: bool
+    regular: bool
+    match_id: int | None  # the "Picked for you" offer, if any
+
+
+class CategoryCount(BaseModel):
+    key: str
+    label: str
+    count: int
+
+
+class BoardOut(BaseModel):
+    categories: list[CategoryCount]
+    tasks: list[BoardTask]
+
+
 class MatchOut(BaseModel):
-    """One offer, flat, so the volunteer inbox needs a single call."""
+    """One match, flat, with the task embedded, so a list needs a single call."""
 
     id: int
     request_id: int
@@ -161,13 +239,22 @@ class MatchOut(BaseModel):
     score: float
     reason: str
     status: str
+    # pending_approval, booked, live, ended, done, flagged, rejected (or offered, declined, closed)
+    state: str
     request_type: str
+    category: str
+    title: str
+    mode: str
+    credits: int
+    starts_at: datetime | None
+    duration_minutes: int
     language: str
     time_window: dict
     time_label: str
     note: str
     senior_id: int
     senior_first_name: str
+    senior_display_name: str
     senior_age: int | None
     senior_country: str
     senior_city: str
@@ -178,6 +265,26 @@ class MatchOut(BaseModel):
     session_status: str | None
     jitsi_url: str | None
     created_at: datetime
+    task: RequestOut
+
+
+class VolunteerProfile(BaseModel):
+    id: int
+    name: str
+    age: int
+    city: str
+    country: str
+    verified: bool
+    languages: list[str]
+    skills: list[str]
+    interests: list[str]
+    sessions_done: int
+    visits_done: int
+    thumbs_up_rate: float | None
+
+
+class ApprovalOut(MatchOut):
+    volunteer: VolunteerProfile
 
 
 class RequestWithMatches(BaseModel):
@@ -284,9 +391,30 @@ class DashboardOut(BaseModel):
 # ---------- builders ----------
 
 
-def time_label(window: dict) -> str:
+MONTHS = [
+    "January",
+    "February",
+    "March",
+    "April",
+    "May",
+    "June",
+    "July",
+    "August",
+    "September",
+    "October",
+    "November",
+    "December",
+]
+
+
+def time_label(window: dict, starts_at: datetime | None = None, country: str = "") -> str:
+    """Plain words in the senior's local time, e.g. "Thursday 4 December, 15:30-16:00"."""
     day = DAY_NAMES.get(window.get("day", ""), window.get("day", ""))
-    return f"{day} {window.get('start', '')}-{window.get('end', '')}".strip()
+    span = f"{window.get('start', '')}-{window.get('end', '')}"
+    if starts_at is None:
+        return f"{day} {span}".strip()
+    local = starts_at.astimezone(tz_for(country))
+    return f"{day} {local.day} {MONTHS[local.month - 1]}, {span}"
 
 
 def jitsi_url(session_id: int, kind: str) -> str | None:
@@ -301,21 +429,49 @@ def session_status(s: Session) -> str:
     return "ended" if s.ended_at else "live"
 
 
+def match_state(m: Match, sess: Session | None) -> str:
+    if m.status != "accepted":
+        return m.status
+    if sess is None:
+        return "booked"
+    return {"confirmed": "done"}.get(session_status(sess), session_status(sess))
+
+
 def request_out(db: DB, r: Request) -> RequestOut:
     senior = db.get(Senior, r.senior_id)
+    coord = db.get(Coordinator, senior.coordinator_id)
+    cat = CONFIG["categories"].get(r.category, {})
     return RequestOut(
         **r.model_dump(exclude={"radius_km"}),
         senior_first_name=senior.first_name,
-        time_label=time_label(r.time_window),
+        senior_display_name=senior.display_name or senior.first_name,
+        senior_age=senior.age,
+        senior_country=senior.country,
+        senior_city=senior.city,
+        senior_languages=senior.languages,
+        senior_interests=senior.interests,
+        senior_accessibility_needs=senior.accessibility_needs,
+        coordinator_id=senior.coordinator_id,
+        coordinator_organisation=coord.organisation if coord else "",
+        category_label=cat.get("label", r.category),
+        safety_note=cat.get("safety_note", ""),
+        time_label=time_label(r.time_window, r.starts_at, senior.country),
     )
+
+
+def board_task_out(db: DB, item: dict) -> BoardTask:
+    base = request_out(db, item["task"]).model_dump()
+    keys = ("score", "reason", "distance_km", "eligible", "locked_reason")
+    extra = {k: item[k] for k in (*keys, "picked_for_you", "regular", "match_id")}
+    return BoardTask(**base, **extra)
 
 
 def match_out(db: DB, m: Match) -> MatchOut:
     r = db.get(Request, m.request_id)
-    s = db.get(Senior, r.senior_id)
+    task = request_out(db, r)
     v = db.get(Volunteer, m.volunteer_id)
     sess = db.exec(
-        select(Session).where(Session.match_id == m.id).order_by(Session.id.desc())
+        select(Session).where(Session.match_id == m.id).order_by(col(Session.id).desc())
     ).first()
     return MatchOut(
         id=m.id,
@@ -325,24 +481,62 @@ def match_out(db: DB, m: Match) -> MatchOut:
         score=m.score,
         reason=m.reason,
         status=m.status,
+        state=match_state(m, sess),
         request_type=r.type,
+        category=r.category,
+        title=r.title,
+        mode=r.mode,
+        credits=r.credits,
+        starts_at=r.starts_at,
+        duration_minutes=r.duration_minutes,
         language=r.language,
         time_window=r.time_window,
-        time_label=time_label(r.time_window),
+        time_label=task.time_label,
         note=r.note,
-        senior_id=s.id,
-        senior_first_name=s.first_name,
-        senior_age=s.age,
-        senior_country=s.country,
-        senior_city=s.city,
-        senior_languages=s.languages,
-        senior_interests=s.interests,
-        senior_accessibility_needs=s.accessibility_needs,
+        senior_id=task.senior_id,
+        senior_first_name=task.senior_first_name,
+        senior_display_name=task.senior_display_name,
+        senior_age=task.senior_age,
+        senior_country=task.senior_country,
+        senior_city=task.senior_city,
+        senior_languages=task.senior_languages,
+        senior_interests=task.senior_interests,
+        senior_accessibility_needs=task.senior_accessibility_needs,
         session_id=sess.id if sess else None,
         session_status=session_status(sess) if sess else None,
         jitsi_url=jitsi_url(sess.id, sess.type) if sess else None,
         created_at=m.created_at,
+        task=task,
     )
+
+
+def volunteer_profile(db: DB, v: Volunteer) -> VolunteerProfile:
+    rated = db.exec(
+        select(Session.rating, Session.type).where(
+            Session.volunteer_id == v.id, col(Session.rating).is_not(None)
+        )
+    ).all()
+    ups = sum(r == "up" for r, _ in rated)
+    return VolunteerProfile(
+        id=v.id,
+        name=v.name,
+        age=v.age,
+        city=v.city,
+        country=v.country,
+        verified=v.verified,
+        languages=v.languages,
+        skills=v.skills,
+        interests=v.interests,
+        sessions_done=ups,
+        visits_done=sum(r == "up" and t != "call" for r, t in rated),
+        thumbs_up_rate=round(ups / len(rated), 2) if rated else None,
+    )
+
+
+def approval_out(db: DB, m: Match) -> ApprovalOut:
+    base = match_out(db, m).model_dump()
+    v = db.get(Volunteer, m.volunteer_id)
+    return ApprovalOut(**base, volunteer=volunteer_profile(db, v))
 
 
 def session_out(db: DB, s: Session) -> SessionOut:

@@ -29,7 +29,7 @@ def test_full_loop(client):
     assert body["request"]["status"] == "open"
     top = body["matches"][0]
     assert top["volunteer_id"] == amani["id"]
-    assert top["reason"] == "Met Grace before, speaks Swahili, likes football, free Thursdays"
+    assert top["reason"] == "Speaks Swahili, likes football, free Thursdays"
 
     # volunteer sees it in the inbox with senior details embedded
     inbox = client.get(f"/volunteers/{amani['id']}/matches").json()
@@ -102,7 +102,7 @@ def test_full_loop(client):
 
 def test_unverified_cannot_accept_visit(client):
     amani = find(client.get("/volunteers").json(), "name", "Amani")
-    weber = find(client.get("/seniors").json(), "first_name", "Herr Weber")
+    weber = find(client.get("/seniors").json(), "display_name", "Herr Weber")
     res = client.post(
         "/requests",
         json={

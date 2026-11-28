@@ -121,6 +121,21 @@ class Candidate:
     score: float
     reason: str
     breakdown: dict = field(default_factory=dict)
+    distance_km: float | None = None
+
+
+def task_point(req: Request, senior: Senior) -> tuple[float | None, float | None]:
+    if req.lat is not None and req.lon is not None:
+        return req.lat, req.lon
+    return senior.lat, senior.lon
+
+
+def is_in_person(req: Request) -> bool:
+    return req.mode == "in_person"
+
+
+def needs_verified(req: Request) -> bool:
+    return req.requires_verified or is_in_person(req)
 
 
 def check_filters(
@@ -129,15 +144,19 @@ def check_filters(
     """Return why the volunteer is dropped, or None if they pass."""
     if req.language not in v.languages or req.language not in senior.languages:
         return "language"
-    if not v.verified and req.type not in CONFIG["unverified_allowed_types"]:
+    if not v.verified and needs_verified(req):
         return "unverified"
-    need = CONFIG["duration_minutes"].get(req.type, 30)
     if not free_for(
-        v.availability, tz_for(v.country), req.time_window, tz_for(senior.country), need, ref
+        v.availability,
+        tz_for(v.country),
+        req.time_window,
+        tz_for(senior.country),
+        req.duration_minutes,
+        ref,
     ):
         return "availability"
-    if req.type != "call":
-        d = distance_km((v.lat, v.lon), (senior.lat, senior.lon))
+    if is_in_person(req):
+        d = distance_km((v.lat, v.lon), task_point(req, senior))
         if d is None or d > radius_km:
             return "distance"
     return None
@@ -150,16 +169,22 @@ def score_candidate(
     interest = interest_sim(v.interests, senior.interests)
     continuity = 1.0 if met_before else 0.0
     s_tz, v_tz = tz_for(senior.country), tz_for(v.country)
-    need = CONFIG["duration_minutes"].get(req.type, 30)
-    slots = senior.availability or [req.time_window]
-    overlap = sum(free_for(v.availability, v_tz, s, s_tz, need, ref) for s in slots) / len(slots)
+    need = req.duration_minutes
+    free_task = free_for(v.availability, v_tz, req.time_window, s_tz, need, ref)
+    slots = senior.availability
+    share = (
+        sum(free_for(v.availability, v_tz, x, s_tz, need, ref) for x in slots) / len(slots)
+        if slots
+        else float(free_task)
+    )
+    overlap = 0.5 * free_task + 0.5 * share
     needs = senior.accessibility_needs
     covered = covered_needs(v.skills, needs)
     access = len(covered) / len(needs) if needs else 0.0
     km = None
     dist = 0.0
-    if req.type != "call":
-        km = distance_km((v.lat, v.lon), (senior.lat, senior.lon)) or 0.0
+    if is_in_person(req):
+        km = distance_km((v.lat, v.lon), task_point(req, senior)) or 0.0
         dist = min(km / radius_km, 1.0) if radius_km else 0.0
 
     score = (
@@ -176,27 +201,25 @@ def score_candidate(
         "access": round(access, 3),
         "distance": round(dist, 3),
     }
-    reason = build_reason(v, senior, req, met_before, covered, km)
-    return Candidate(v, round(score, 3), reason, breakdown)
+    reason = build_reason(v, senior, req, free_task, covered, km)
+    return Candidate(v, round(score, 3), reason, breakdown, km)
 
 
 def build_reason(
     v: Volunteer,
     senior: Senior,
     req: Request,
-    met_before: bool,
+    free: bool,
     covered: list[str],
     km: float | None,
 ) -> str:
-    parts = []
-    if met_before:
-        parts.append(f"met {senior.first_name} before")
-    parts.append(f"speaks {req.language}")
+    """One plain line, e.g. "Speaks Swahili, likes football, free Thursdays"."""
+    parts = [f"speaks {req.language}"]
     likes = shared_interests(v.interests, senior.interests)[: M["max_reason_interests"]]
     if likes:
         parts.append("likes " + " and ".join(likes))
     day = req.time_window.get("day")
-    if day in DAY_NAMES:
+    if free and day in DAY_NAMES:
         parts.append(f"free {DAY_NAMES[day]}s")
     if covered:
         labels = CONFIG["need_labels"]
@@ -284,10 +307,6 @@ def create_offers(
         db.add(m)
         created.append(m)
         slots -= 1
-    if req.status in ("open", "unmatched"):
-        has_offers = bool(created) or any(m.status == "offered" for m in existing)
-        req.status = "open" if has_offers else "unmatched"
-        db.add(req)
     db.commit()
     for m in created:
         db.refresh(m)

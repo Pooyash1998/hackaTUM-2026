@@ -10,7 +10,7 @@ from sqlmodel import Session as DB
 from sqlmodel import col, func, select
 
 from app.config import CONFIG
-from app.models import CreditLedger, Redemption, Reward, Senior, Session, Sponsor
+from app.models import CreditLedger, Redemption, Request, Reward, Senior, Session, Sponsor
 
 C = CONFIG["credits"]
 
@@ -70,20 +70,20 @@ def sponsor_issued(db: DB, sponsor_id: int) -> int:
     return int(total or 0)
 
 
-def sponsor_order(sponsors: list[Sponsor], senior: Senior, kind: str) -> list[Sponsor]:
-    """Earmarked pools first (senior's country or city, or "Christmas" for events), then general."""
+def sponsor_order(sponsors: list[Sponsor], senior: Senior, category: str) -> list[Sponsor]:
+    """Earmarked pools first (country, city, or "Christmas" for Christmas tasks), then general."""
 
     def fits(s: Sponsor) -> bool:
         return s.earmark in (senior.country, senior.city) or (
-            s.earmark == "Christmas" and kind == "event"
+            s.earmark == "Christmas" and category in ("christmas", "event")
         )
 
     by_id = sorted(sponsors, key=lambda s: s.id)
     return [s for s in by_id if s.earmark and fits(s)] + [s for s in by_id if not s.earmark]
 
 
-def pick_sponsor(db: DB, senior: Senior, kind: str, amount: int) -> Sponsor | None:
-    for s in sponsor_order(db.exec(select(Sponsor)).all(), senior, kind):
+def pick_sponsor(db: DB, senior: Senior, category: str, amount: int) -> Sponsor | None:
+    for s in sponsor_order(db.exec(select(Sponsor)).all(), senior, category):
         if s.budget_credits - sponsor_issued(db, s.id) >= amount:
             return s
     return None
@@ -98,7 +98,7 @@ def bonus_reason(senior_name: str) -> str:
 
 
 def _earn(
-    db: DB, award: Award, sess: Session, senior: Senior, amount: int, kind: str, reason: str, now
+    db: DB, award: Award, sess: Session, senior: Senior, cat: str, amount: int, kind, reason, now
 ) -> None:
     remaining = C["weekly_cap"] - earned_in_week(db, sess.volunteer_id, now)
     if remaining < amount:
@@ -106,7 +106,7 @@ def _earn(
         amount = max(0, remaining)
     if amount <= 0:
         return
-    sponsor = pick_sponsor(db, senior, sess.type, amount)
+    sponsor = pick_sponsor(db, senior, cat, amount)
     if sponsor is None:
         award.no_budget = True
         return
@@ -154,16 +154,17 @@ def award_session(db: DB, sess: Session, now: datetime | None = None) -> Award:
     """Write credit rows for a session already rated "up" (and flushed)."""
     now = now or datetime.now(UTC)
     senior = db.get(Senior, sess.senior_id)
+    req = db.get(Request, sess.request_id)
     award = Award()
-    base = C.get(sess.type, C["call"])
-    _earn(db, award, sess, senior, base, "earn", earn_reason(sess.type, senior.first_name), now)
+    reason = req.title or earn_reason(sess.type, senior.first_name)
+    _earn(db, award, sess, senior, req.category, req.credits, "earn", reason, now)
 
     # bonus each time the pair reaches another N distinct weeks
     weeks = pair_weeks(db, sess.volunteer_id, sess.senior_id)
     if weeks // C["continuity_sessions"] > pair_bonuses(db, sess.volunteer_id, sess.senior_id):
         before = len(award.rows)
         reason = bonus_reason(senior.first_name)
-        _earn(db, award, sess, senior, C["continuity_bonus"], "bonus", reason, now)
+        _earn(db, award, sess, senior, req.category, C["continuity_bonus"], "bonus", reason, now)
         award.bonus = len(award.rows) > before
     return award
 

@@ -27,9 +27,11 @@ class Senior(SQLModel, table=True):
     __tablename__ = "seniors"
     id: int | None = Field(default=None, primary_key=True)
     first_name: str
+    display_name: str | None = None  # how people address them, e.g. "Herr Weber"
     age: int | None = None
     country: str
     city: str = ""
+    district: str = ""
     lat: float | None = None
     lon: float | None = None
     languages: list[str] = json_list()
@@ -61,16 +63,30 @@ class Volunteer(SQLModel, table=True):
 
 
 class Request(SQLModel, table=True):
+    """A task on the board, posted by a coordinator for a senior."""
+
     __tablename__ = "requests"
     id: int | None = Field(default=None, primary_key=True)
     senior_id: int = Field(foreign_key="seniors.id", index=True)
-    type: str = "call"  # call | visit | event
+    category: str = "chat"  # key in CONFIG["categories"]
+    title: str = ""
+    description: str = ""
+    mode: str = "remote"  # remote | in_person
+    type: str = "call"  # call | visit | event, derived from category and mode
     language: str
+    starts_at: datetime | None = None
+    duration_minutes: int = 30
+    credits: int = 10
+    requires_verified: bool = False
+    city: str = ""
+    district: str = ""
+    lat: float | None = None
+    lon: float | None = None
     # {"day": "thu", "start": "14:00", "end": "17:00"} in the senior's local time
     time_window: dict = Field(default_factory=dict, sa_column=Column(JSON, nullable=False))
     note: str = ""
     radius_km: float | None = None
-    status: str = "open"  # open | unmatched | matched | done
+    status: str = Field(default="open", index=True)  # open | claimed | done | cancelled
     created_at: datetime = Field(default_factory=utcnow)
 
 
@@ -82,7 +98,7 @@ class Match(SQLModel, table=True):
     score: float
     reason: str
     breakdown: dict = Field(default_factory=dict, sa_column=Column(JSON, nullable=False))
-    status: str = "offered"  # offered | accepted | declined | closed
+    status: str = "offered"  # offered | pending_approval | accepted | declined | rejected | closed
     created_at: datetime = Field(default_factory=utcnow)
 
 
