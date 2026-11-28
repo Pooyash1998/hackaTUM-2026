@@ -16,7 +16,7 @@ Conventions
 `POST /admin/reset` (no body) wipes and reseeds the demo data.
 
 ```json
-{"ok": true, "counts": {"coordinators": 4, "seniors": 20, "volunteers": 40, "sponsors": 2, "rewards": 5, "sessions": 35}}
+{"ok": true, "counts": {"coordinators": 8, "seniors": 64, "volunteers": 150, "sponsors": 4, "rewards": 5, "sessions": 806, "ledger_rows": 923, "redemptions": 60, "open_requests": 14, "open_offers": 26, "seconds": 0.2}}
 ```
 
 ## People (user picker)
@@ -112,8 +112,8 @@ Request status: `open` -> `matched` (on accept) -> `done` (on confirm). `unmatch
 ```json
 {
   "id": 36, "request_id": 36, "volunteer_id": 1, "volunteer_name": "Amani",
-  "score": 2.866,
-  "reason": "Speaks Swahili, likes football, free Thursdays",
+  "score": 6.866,
+  "reason": "Met Grace before, speaks Swahili, likes football, free Thursdays",
   "status": "offered",
   "request_type": "call", "language": "Swahili",
   "time_window": {"day": "thu", "start": "14:00", "end": "17:00"},
@@ -167,15 +167,20 @@ Match status: `offered` | `accepted` | `declined` | `closed` (another volunteer 
 
 ```json
 {
-  "session": { Session with "status": "confirmed", "rating": "up", "confirmed_by": 1, "credits_awarded": 10 },
-  "credits_awarded": 10,
-  "bonus_awarded": false,
+  "session": { Session with "status": "confirmed", "rating": "up", "confirmed_by": 1, "credits_awarded": 50 },
+  "credits_awarded": 50,
+  "bonus_awarded": true,
   "capped": false,
-  "balance": 200,
+  "balance": 300,
   "ledger_rows": [
     {
-      "id": 42, "amount": 10, "kind": "earn", "reason": "call with Grace",
-      "session_id": 36, "redemption_id": null, "sponsor_id": 1, "sponsor_name": "IMC",
+      "id": 924, "amount": 10, "kind": "earn", "reason": "call with Grace",
+      "session_id": 807, "redemption_id": null, "sponsor_id": 1, "sponsor_name": "IMC",
+      "created_at": "2026-11-28T11:05:04.695993Z"
+    },
+    {
+      "id": 925, "amount": 40, "kind": "bonus", "reason": "continuity bonus: 4 weeks with Grace",
+      "session_id": 807, "redemption_id": null, "sponsor_id": 1, "sponsor_name": "IMC",
       "created_at": "2026-11-28T11:05:04.695993Z"
     }
   ]
@@ -190,7 +195,7 @@ Match status: `offered` | `accepted` | `declined` | `closed` (another volunteer 
 
 ```json
 {
-  "volunteer_id": 1, "balance": 200, "earned_this_week": 10, "weekly_cap": 100, "cap_remaining": 90,
+  "volunteer_id": 1, "balance": 300, "earned_this_week": 50, "weekly_cap": 100, "cap_remaining": 50,
   "rows": [
     {
       "id": 42, "amount": 10, "kind": "earn", "reason": "call with Grace",
@@ -209,25 +214,25 @@ Rows newest first. `kind`: `earn` | `bonus` | `redeem` (negative amount). Balanc
 
 ```json
 {
-  "id": 1, "name": "Tablet", "description": "A 10-inch tablet for school and video calls",
-  "icon": "tablet", "credit_price": 200, "sponsor_id": 1, "sponsor_name": "IMC",
-  "region": "Any", "stock": 20
+  "id": 4, "name": "Tablet", "description": "A 10-inch tablet for school and video calls",
+  "icon": "tablet", "credit_price": 300, "sponsor_id": 1, "sponsor_name": "IMC",
+  "region": "Any", "stock": 36
 }
 ```
 
-Seeded: Mobile data bundle 30 (`data`), School supplies 50 (`supplies`), Online course fees 120 (`course`), Tablet 200 (`tablet`), Laptop 600 (`laptop`).
+Seeded: Mobile data bundle 30 (`data`), School supplies 50 (`supplies`), Online course fees 120 (`course`), Tablet 300 (`tablet`), Laptop 800 (`laptop`).
 
-`POST /redemptions` `{"volunteer_id": 1, "reward_id": 1}`
+`POST /redemptions` `{"volunteer_id": 1, "reward_id": 4}`
 
 ```json
 {
-  "id": 4, "volunteer_id": 1, "reward_id": 1, "reward_name": "Tablet",
-  "credits_spent": 200, "status": "confirmed", "balance_after": 0,
+  "id": 61, "volunteer_id": 1, "reward_id": 4, "reward_name": "Tablet",
+  "credits_spent": 300, "status": "confirmed", "balance_after": 0,
   "created_at": "2026-11-28T11:05:04.707608Z"
 }
 ```
 
-400 `"Not enough credits: you have 190, this costs 200"`, 409 if out of stock.
+400 `"Not enough credits: you have 250, this costs 300"`, 409 if out of stock.
 
 `GET /volunteers/{id}/redemptions` -> `Redemption[]` (`balance_after` is the current balance).
 
@@ -238,21 +243,21 @@ Seeded: Mobile data bundle 30 (`data`), School supplies 50 (`supplies`), Online 
 ```json
 {
   "sponsor_id": 1, "name": "IMC",
-  "budget_credits": 20000,
-  "credits_funded": 220,
-  "credits_remaining": 19780,
-  "credits_redeemed": 310,
-  "hours_of_company": 7.5,
-  "sessions_confirmed": 12,
-  "seniors_reached": 5,
-  "volunteers_supported": 5,
-  "rewards_redeemed": 4,
+  "budget_credits": 60000,
+  "credits_funded": 10050,
+  "credits_remaining": 49950,
+  "credits_redeemed": 5070,
+  "hours_of_company": 294.0,
+  "sessions_confirmed": 502,
+  "seniors_reached": 47,
+  "volunteers_supported": 88,
+  "rewards_redeemed": 60,
   "rewards_by_type": [
-    {"reward_id": 1, "name": "Tablet", "icon": "tablet", "count": 1},
-    {"reward_id": 2, "name": "Laptop", "icon": "laptop", "count": 0},
-    {"reward_id": 3, "name": "Mobile data bundle", "icon": "data", "count": 2},
-    {"reward_id": 4, "name": "Online course fees", "icon": "course", "count": 0},
-    {"reward_id": 5, "name": "School supplies", "icon": "supplies", "count": 1}
+    {"reward_id": 1, "name": "Mobile data bundle", "icon": "data", "count": 19},
+    {"reward_id": 2, "name": "School supplies", "icon": "supplies", "count": 26},
+    {"reward_id": 3, "name": "Online course fees", "icon": "course", "count": 10},
+    {"reward_id": 4, "name": "Tablet", "icon": "tablet", "count": 4},
+    {"reward_id": 5, "name": "Laptop", "icon": "laptop", "count": 1}
   ]
 }
 ```
@@ -263,7 +268,10 @@ Seeded: Mobile data bundle 30 (`data`), School supplies 50 (`supplies`), Online 
 
 ## Demo data
 
-- Grace (senior 1, Kenya, coordinator 1 Wanjiru Kamau), Herr Weber (senior 2, Munich care home, coordinator 2).
-- Amani is volunteer 1, unverified, starts at 190 credits, so the live demo call (+10) makes the 200-credit tablet affordable.
-- The request "Grace, Swahili, call, Thursday 14:00-17:00" ranks Amani first with reason "Speaks Swahili, likes football, free Thursdays".
-- Sponsors: IMC (id 1, general pool) and Munich Community Foundation (id 2, earmarked for Germany, backs German seniors' sessions first).
+Deterministic (fixed random seed), dates relative to now: 8 coordinators, 64 seniors, 150 volunteers across Germany and Kenya, about 800 sessions over the last 10 weeks (mostly calls, some visits, a few Christmas events, about 7% thumbs down), matching ledger rows with continuity bonuses, 60 past redemptions across all 5 rewards, 14 open requests with offers waiting, and 4 ended calls awaiting confirmation (none for Grace's coordinator).
+
+- Grace (senior 1, Kiambu near Nairobi, coordinator 1 Wanjiru Kamau). Herr Weber (senior 2, Munich care home, coordinator 2).
+- Amani is volunteer 1, unverified, 250 credits. She has 3 earlier weekly calls with Grace on the 3 previous Thursdays and nothing earned this week.
+- The demo request "Grace, Swahili, call, Thursday 14:00-17:00" ranks Amani first with reason "Met Grace before, speaks Swahili, likes football, free Thursdays". Seeded open offers never go to Amani, so her inbox shows only Grace's.
+- Confirming that live call writes +10 (call) and +40 (continuity bonus, 4 weeks with Grace), so she lands at exactly 300 = the tablet price.
+- Sponsors: IMC (id 1, general pool, funds all rewards), Christmas Together Campaign (id 2, backs Christmas events), Mombasa Coast Education Trust (id 3, Mombasa seniors), Munich Community Foundation (id 4, Munich seniors). Earmarked pools pay first, then IMC. Grace's credits come from IMC.

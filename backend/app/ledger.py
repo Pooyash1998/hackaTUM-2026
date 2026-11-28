@@ -70,18 +70,35 @@ def sponsor_issued(db: DB, sponsor_id: int) -> int:
     return int(total or 0)
 
 
-def pick_sponsor(db: DB, country: str, amount: int) -> Sponsor | None:
-    """Earmarked sponsor for the senior's country first, then general pools."""
-    sponsors = db.exec(select(Sponsor).order_by(Sponsor.id)).all()
-    ordered = [s for s in sponsors if s.earmark == country] + [s for s in sponsors if not s.earmark]
-    for s in ordered:
+def sponsor_order(sponsors: list[Sponsor], senior: Senior, kind: str) -> list[Sponsor]:
+    """Earmarked pools first (senior's country or city, or "Christmas" for events), then general."""
+
+    def fits(s: Sponsor) -> bool:
+        return s.earmark in (senior.country, senior.city) or (
+            s.earmark == "Christmas" and kind == "event"
+        )
+
+    by_id = sorted(sponsors, key=lambda s: s.id)
+    return [s for s in by_id if s.earmark and fits(s)] + [s for s in by_id if not s.earmark]
+
+
+def pick_sponsor(db: DB, senior: Senior, kind: str, amount: int) -> Sponsor | None:
+    for s in sponsor_order(db.exec(select(Sponsor)).all(), senior, kind):
         if s.budget_credits - sponsor_issued(db, s.id) >= amount:
             return s
     return None
 
 
+def earn_reason(kind: str, senior_name: str) -> str:
+    return f"{kind} with {senior_name}"
+
+
+def bonus_reason(senior_name: str) -> str:
+    return f"continuity bonus: {C['continuity_sessions']} weeks with {senior_name}"
+
+
 def _earn(
-    db: DB, award: Award, sess: Session, country: str, amount: int, kind: str, reason: str, now
+    db: DB, award: Award, sess: Session, senior: Senior, amount: int, kind: str, reason: str, now
 ) -> None:
     remaining = C["weekly_cap"] - earned_in_week(db, sess.volunteer_id, now)
     if remaining < amount:
@@ -89,7 +106,7 @@ def _earn(
         amount = max(0, remaining)
     if amount <= 0:
         return
-    sponsor = pick_sponsor(db, country, amount)
+    sponsor = pick_sponsor(db, senior, sess.type, amount)
     if sponsor is None:
         award.no_budget = True
         return
@@ -139,16 +156,14 @@ def award_session(db: DB, sess: Session, now: datetime | None = None) -> Award:
     senior = db.get(Senior, sess.senior_id)
     award = Award()
     base = C.get(sess.type, C["call"])
-    _earn(
-        db, award, sess, senior.country, base, "earn", f"{sess.type} with {senior.first_name}", now
-    )
+    _earn(db, award, sess, senior, base, "earn", earn_reason(sess.type, senior.first_name), now)
 
     # bonus each time the pair reaches another N distinct weeks
     weeks = pair_weeks(db, sess.volunteer_id, sess.senior_id)
     if weeks // C["continuity_sessions"] > pair_bonuses(db, sess.volunteer_id, sess.senior_id):
         before = len(award.rows)
-        reason = f"continuity bonus: {C['continuity_sessions']} weeks with {senior.first_name}"
-        _earn(db, award, sess, senior.country, C["continuity_bonus"], "bonus", reason, now)
+        reason = bonus_reason(senior.first_name)
+        _earn(db, award, sess, senior, C["continuity_bonus"], "bonus", reason, now)
         award.bonus = len(award.rows) > before
     return award
 

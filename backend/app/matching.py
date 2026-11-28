@@ -259,10 +259,12 @@ def rank(db: DB, req: Request, now: datetime | None = None) -> list[Candidate]:
     return out
 
 
-def create_offers(db: DB, req: Request, now: datetime | None = None) -> list[Match]:
+def create_offers(
+    db: DB, req: Request, now: datetime | None = None, exclude: set[int] | None = None
+) -> list[Match]:
     """Offer the request to the top volunteers, respecting the open-offer cap."""
     existing = db.exec(select(Match).where(Match.request_id == req.id)).all()
-    already = {m.volunteer_id for m in existing}
+    already = {m.volunteer_id for m in existing} | (exclude or set())
     slots = M["offers_per_request"] - sum(m.status == "offered" for m in existing)
     counts = open_offer_counts(db)
     created = []
