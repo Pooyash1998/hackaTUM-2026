@@ -26,7 +26,10 @@ docker run --rm -p 8000:8000 -e FRONTEND_ORIGIN=http://localhost:3000 mzee-api
 
 1. vercel.com, Add New Project, import this repo.
 2. Root Directory: `frontend`. Framework preset: Next.js (auto).
-3. Environment variable `NEXT_PUBLIC_API_URL` = the Render URL (no trailing slash). Redeploy after changing it, it is baked in at build time.
+3. Environment variables (Production and Preview):
+   - `NEXT_PUBLIC_API_URL` = the Render URL, no trailing slash. Baked in at build time, so redeploy after changing it.
+   - `NEXT_PUBLIC_API_MOCK` = `1` until the backend is live (UI runs on mock data), then `0`.
+4. Every push to `main` deploys. `frontend/vercel.json` skips the build when nothing under `frontend/` changed, which saves build minutes with all the backend commits.
 
 ## Free tier gotchas (read before the pitch)
 
