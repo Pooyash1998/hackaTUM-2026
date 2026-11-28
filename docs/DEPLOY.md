@@ -1,5 +1,11 @@
 # Deploy (free tier)
 
+Live:
+- Frontend: https://mzee-imc.vercel.app (Vercel project `mzee`, hobby team `pooyashobbyprojects`)
+- Backend: https://mzee-api-bktc.onrender.com (Render service `mzee-api-bktc`, Blueprint `mzee`, Frankfurt, free)
+
+Both auto-deploy on every push to `main`. CLIs: `vercel ... --scope pooyashobbyprojects`, `render services`, `render deploys list srv-dc5bark9v7es739u3usg`, `render logs -r srv-dc5bark9v7es739u3usg`.
+
 | Part | Where | Cost |
 | --- | --- | --- |
 | Frontend (Next.js) | Vercel Hobby | free |
