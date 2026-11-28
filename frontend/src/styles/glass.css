@@ -215,6 +215,10 @@
     background: #fff;
     color: #0b1220;
   }
+  .glass--inner[aria-current="page"] {
+    background: #fff;
+    color: #0066d6;
+  }
 }
 @media (prefers-contrast: more) {
   .glass,
