@@ -138,7 +138,7 @@ export default function Home() {
               <div className="flex flex-wrap gap-3">
                 <GlassButton
                   size="lg"
-                  href="/signup"
+                  href="/login"
                   className="border-white! bg-white! text-brand! hover:bg-brand-50!"
                 >
                   Start volunteering
@@ -231,7 +231,7 @@ export default function Home() {
                 courses.
               </p>
               <Link
-                href="/signup"
+                href="/login"
                 className="inline-flex items-center gap-1.5 font-semibold text-brand"
               >
                 Start volunteering <LineIcon name="arrowRight" className="size-4" />

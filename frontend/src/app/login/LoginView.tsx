@@ -194,12 +194,14 @@ export function LoginView() {
               "Log in"
             )}
           </GlassButton>
-          <p className="text-center text-sm text-ink-muted">
-            New to Mzee?{" "}
-            <Link href="/signup" className="font-semibold text-brand">
-              Create an account
-            </Link>
-          </p>
+          <div className="flex items-center gap-3 text-xs font-semibold tracking-wider text-ink-muted uppercase">
+            <span className="h-px flex-1 bg-line" />
+            New to Mzee?
+            <span className="h-px flex-1 bg-line" />
+          </div>
+          <GlassButton size="lg" block href="/signup">
+            Create an account
+          </GlassButton>
         </form>
 
         <section className="flex flex-col gap-3" aria-labelledby="demo-h">
