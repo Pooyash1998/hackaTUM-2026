@@ -13,6 +13,7 @@ import {
 import { Avatar, SeniorAvatar } from "@/components/Avatar";
 import { LineIcon, type LineIconName } from "@/components/LineIcon";
 import { Logo } from "@/components/Logo";
+import { Field } from "../_auth/parts";
 
 const LANGS = ["Swahili", "German", "English", "Turkish"];
 const CATS = [
@@ -42,6 +43,22 @@ const ICONS: LineIconName[] = [
   "check",
   "search",
   "chevronRight",
+  "arrowRight",
+  "user",
+  "settings",
+  "switch",
+  "logOut",
+  "calendar",
+  "phone",
+  "globe",
+  "mail",
+  "lock",
+  "sparkles",
+  "trendingUp",
+  "building",
+  "video",
+  "fileText",
+  "eye",
 ];
 const PEOPLE = ["Amani", "Lukas", "Brian", "Aylin", "Faith", "Omar"];
 const SENIORS = ["Grace", "Herr Weber", "Wanjiku", "Ingrid", "Otieno"];
@@ -69,7 +86,7 @@ export default function StyleguidePage() {
         </div>
       </GlassBar>
 
-      <main className="mx-auto flex max-w-xl flex-col gap-10 px-4 pt-20 pb-32 md:px-6">
+      <main className="mx-auto flex max-w-3xl flex-col gap-10 px-4 pt-20 pb-32 md:px-6">
         <GlassPanel variant="brand" className="flex flex-col gap-2 py-8">
           <span className="deco-plus top-6 right-10" />
           <span className="deco-plus right-24 bottom-8 scale-75" />
@@ -212,6 +229,13 @@ export default function StyleguidePage() {
             <p className="flex items-center gap-2 text-sm text-ink-muted">
               <LineIcon name="clock" className="size-4" /> Thursday 14:00 to 17:00
             </p>
+          </Surface>
+        </Section>
+
+        <Section title="Form fields">
+          <Surface className="flex flex-col gap-4">
+            <Field label="Email" icon="mail" placeholder="amani@mzee.app" />
+            <Field label="Password" icon="lock" type="password" error="Enter your password." />
           </Surface>
         </Section>
 
