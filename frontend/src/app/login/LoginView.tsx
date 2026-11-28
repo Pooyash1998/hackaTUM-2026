@@ -45,6 +45,14 @@ export function LoginView() {
   const [chooser, setChooser] = useState<{ provider: Provider; accounts: Account[] } | null>(null);
   const emailRef = useRef<HTMLInputElement>(null);
 
+  // the route stays mounted after sign-in; start clean every time it is shown again
+  useEffect(() => {
+    setBusy(null);
+    setChooser(null);
+    setPassword("");
+    setErrors({});
+  }, []);
+
   useEffect(() => {
     let live = true;
     demoAccounts()
