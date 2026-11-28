@@ -4,11 +4,12 @@ import { useEffect, useState } from "react";
 import { Avatar, SeniorAvatar } from "@/components/Avatar";
 import { GlassPanel, Surface } from "@/components/glass";
 import { LineIcon, type LineIconName } from "@/components/LineIcon";
-import { api, type Dashboard as DashboardData, type SessionRow } from "@/lib/api";
+import { api, type Dashboard as DashboardData, type ImpactEvent } from "@/lib/api";
 import { useIdentity } from "@/lib/identity";
 import { plainError } from "@/app/volunteer/format";
 import { REWARD_CAT, RewardIcon } from "@/app/volunteer/shop/RewardIcon";
-import { recentImpact, timeAgo } from "./feed";
+import { BarList, WeeklyBars } from "./charts";
+import { timeAgo } from "./feed";
 
 const POLL_MS = 5000;
 const num = (n: number) => Math.round(n).toLocaleString("en-GB");
@@ -43,8 +44,7 @@ function Stat({
   );
 }
 
-function Feed({ rows }: { rows: SessionRow[] | null }) {
-  if (rows === null) return <p className="py-6 text-sm text-ink-muted">Loading activity...</p>;
+function Feed({ rows }: { rows: ImpactEvent[] }) {
   if (rows.length === 0)
     return (
       <div className="flex flex-col items-center gap-3 py-8 text-center">
@@ -56,36 +56,52 @@ function Feed({ rows }: { rows: SessionRow[] | null }) {
     );
   return (
     <ul className="flex flex-col divide-y divide-line">
-      {rows.map((s) => (
-        <li key={s.id} className="flex items-center gap-3 py-3">
+      {rows.map((e, i) => (
+        <li key={`${e.kind}-${e.at}-${i}`} className="flex items-center gap-3 py-3">
           <div className="flex shrink-0 -space-x-3">
             <Avatar
-              id={s.volunteer_id}
-              name={s.volunteer_name}
+              id={e.volunteer_id}
+              name={e.volunteer_name}
               size="md"
               className="[&_img]:ring-2 [&_img]:ring-white"
             />
-            <SeniorAvatar
-              id={s.senior_id}
-              name={s.senior_first_name}
-              size="md"
-              className="[&_img]:ring-2 [&_img]:ring-white"
-            />
+            {e.kind === "session" && e.senior_id !== null && (
+              <SeniorAvatar
+                id={e.senior_id}
+                name={e.senior_name ?? ""}
+                size="md"
+                className="[&_img]:ring-2 [&_img]:ring-white"
+              />
+            )}
           </div>
           <div className="flex min-w-0 flex-1 flex-col">
-            <p className="truncate text-[15px]">
-              <span className="font-semibold text-heading">{s.volunteer_name}</span>{" "}
-              {VERB[s.type] ?? "helped"}{" "}
-              <span className="font-semibold text-heading">{s.senior_first_name}</span>
-            </p>
-            <p className="text-xs text-ink-muted">
-              {s.duration_seconds ? `${Math.round(s.duration_seconds / 60)} min, ` : ""}
-              {timeAgo(s.ended_at ?? s.started_at)}
+            {e.kind === "session" ? (
+              <p className="truncate text-[15px]">
+                <span className="font-semibold text-heading">{e.volunteer_name}</span>
+                {" helped "}
+                <span className="font-semibold text-heading">{e.senior_name}</span>
+              </p>
+            ) : (
+              <p className="truncate text-[15px]">
+                <span className="font-semibold text-heading">{e.volunteer_name}</span>
+                {" got a "}
+                <span className="font-semibold text-heading">{e.reward_name}</span>
+              </p>
+            )}
+            <p className="truncate text-xs text-ink-muted">
+              {e.kind === "session" ? `${e.title}, ` : "Learning tool, "}
+              {timeAgo(e.at)}
             </p>
           </div>
-          <span className="shrink-0 rounded-full bg-success-bg px-2.5 py-1 text-xs font-semibold text-success tabular-nums">
-            +{s.credits_awarded}
-          </span>
+          {e.kind === "session" ? (
+            <span className="shrink-0 rounded-full bg-success-bg px-2.5 py-1 text-xs font-semibold text-success tabular-nums">
+              +{e.credits}
+            </span>
+          ) : (
+            <span className="shrink-0 rounded-full bg-brand-50 px-2.5 py-1 text-xs font-semibold text-brand">
+              <LineIcon name="gift" className="inline size-3.5" /> {e.credits}
+            </span>
+          )}
         </li>
       ))}
     </ul>
@@ -95,14 +111,12 @@ function Feed({ rows }: { rows: SessionRow[] | null }) {
 export function Dashboard() {
   const me = useIdentity();
   const [data, setData] = useState<DashboardData | null>(null);
-  const [feed, setFeed] = useState<SessionRow[] | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   const meId = me?.id;
   useEffect(() => {
     if (meId === undefined || me?.role !== "sponsor") return;
     let live = true;
-    let tick = 0;
     const load = () => {
       if (document.hidden) return;
       api
@@ -113,11 +127,6 @@ export function Dashboard() {
           setError(null);
         })
         .catch((e) => live && setError(plainError(e)));
-      // feed is heavier, refresh every other tick
-      if (tick++ % 2 === 0)
-        recentImpact()
-          .then((f) => live && setFeed(f))
-          .catch(() => live && setFeed((f) => f ?? []));
     };
     load();
     const t = setInterval(load, POLL_MS);
@@ -226,6 +235,33 @@ export function Dashboard() {
             />
           </div>
 
+          {data.weekly && data.weekly.length > 0 && (
+            <div className="grid gap-4 lg:grid-cols-[1.6fr_1fr]">
+              <Surface className="flex flex-col gap-3 p-5 md:p-6">
+                <div className="flex items-baseline justify-between gap-3">
+                  <h2 className="text-xl">Hours of company per week</h2>
+                  <span className="text-sm text-ink-muted">Last 10 weeks</span>
+                </div>
+                <WeeklyBars points={data.weekly} metric="hours" />
+              </Surface>
+              <Surface className="flex flex-col gap-4 p-5 md:p-6">
+                <div className="flex items-baseline justify-between gap-3">
+                  <h2 className="text-xl">What volunteers did</h2>
+                  <span className="text-sm text-ink-muted">Hours</span>
+                </div>
+                <BarList
+                  unit=" h"
+                  rows={(data.by_category ?? []).slice(0, 6).map((c) => ({
+                    key: c.category,
+                    label: c.label,
+                    value: c.hours,
+                    cat: c.category,
+                  }))}
+                />
+              </Surface>
+            </div>
+          )}
+
           <div className="grid gap-4 lg:grid-cols-[1.15fr_1fr]">
             <Surface id="rewards" className="flex flex-col gap-4 p-5 md:p-6">
               <div className="flex items-baseline justify-between gap-3">
@@ -277,7 +313,7 @@ export function Dashboard() {
                 <h2 className="text-xl">Recent impact</h2>
                 <span className="text-sm text-ink-muted">Confirmed by care homes</span>
               </div>
-              <Feed rows={feed} />
+              <Feed rows={data.recent ?? []} />
             </Surface>
           </div>
         </>

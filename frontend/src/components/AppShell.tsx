@@ -23,7 +23,7 @@ export function AppShell({ nav, account, sidebarFooter, roleLabel, bareOn = [], 
   return (
     <div className="min-h-dvh bg-canvas">
       {/* desktop sidebar */}
-      <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 flex-col border-r border-line bg-white px-4 py-5 lg:flex">
+      <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 flex-col border-r border-line bg-white px-4 py-5 lg:flex print:hidden!">
         <Link href="/" className="flex items-center gap-2 px-2">
           <Logo size="md" />
         </Link>
@@ -39,7 +39,7 @@ export function AppShell({ nav, account, sidebarFooter, roleLabel, bareOn = [], 
       </aside>
 
       {/* top bar: mobile shows logo, desktop shows only the account area */}
-      <header className="glass-bar sticky top-0 z-20 border-b border-line lg:ml-64">
+      <header className="glass-bar sticky top-0 z-20 border-b border-line lg:ml-64 print:hidden">
         <div className="flex h-16 items-center gap-3 px-4 lg:px-8">
           <Link href="/" className="lg:hidden">
             <Logo size="sm" />
@@ -48,7 +48,7 @@ export function AppShell({ nav, account, sidebarFooter, roleLabel, bareOn = [], 
         </div>
       </header>
 
-      <main className="px-4 pt-5 pb-28 lg:ml-64 lg:px-8 lg:pt-8 lg:pb-12">
+      <main className="px-4 pt-5 pb-28 lg:ml-64 lg:px-8 lg:pt-8 lg:pb-12 print:m-0 print:p-0">
         <div className="mx-auto w-full max-w-7xl">{children}</div>
       </main>
 
