@@ -1,0 +1,166 @@
+app:
+  url: http://localhost:3000/
+  viewport:
+    width: 1440
+    height: 900
+  scale: 2
+  zoom: 1
+  colorScheme: light
+  setup:
+    # fresh, deterministic demo data before every run
+    - run: curl -s -X POST http://localhost:8000/admin/reset > /dev/null
+    # sign out if a previous run left someone signed in
+    - type: click
+      target: { selector: "header button[aria-haspopup='menu']" }
+      if:
+        visible: "header button[aria-haspopup='menu']"
+    - type: click
+      target: { role: menuitem, name: "Sign out" }
+      if:
+        visible: "header button[aria-haspopup='menu']"
+      done:
+        hidden: "header button[aria-haspopup='menu']"
+
+titleCard:
+  title: "Mzee"
+  subtitle: "Gen Z, meet Mzee. Company for seniors, learning tools for young volunteers."
+  duration: 3000
+
+tts:
+  provider: openai
+  voice: nova
+  speed: 1.05
+
+recording:
+  outputDir: "."
+  fps: 30
+
+segments:
+  - id: intro
+    narration: "It's Christmas Eve. Grace is seventy nine, lives alone near Nairobi, and hasn't spoken to anyone in four days. In care homes, six in ten residents feel lonely, and staff barely have time to talk. Meanwhile, students like Amani want to help, but work weekends to pay the rent. Mzee, Swahili for a respected elder, brings them together."
+    intent: "show the landing page hero"
+    timing: parallel
+    actions: 
+      - type: wait
+        duration: 2500
+      - type: hover
+        target: { role: link, name: "I run a care home" }
+      - type: wait
+        duration: 14000
+
+  - id: how-it-works
+    narration: "Care homes post what their residents need. Young volunteers pick a task in a language they share. Every confirmed hour earns credits for laptops, tablets and mobile data, funded by sponsors like IMC."
+    intent: "scroll through how it works and who it is for"
+    timing: parallel
+    actions: 
+      - type: scroll
+        target: { role: heading, name: "Company in three steps." }
+      - type: wait
+        duration: 5000
+      - type: scroll
+        target: { role: heading, name: "One platform, three sides." }
+      - type: wait
+        duration: 5000
+
+  - id: coordinator-login
+    narration: "Let's start with Wanjiru, who runs the Nairobi Elder Care Network. She signs in with one tap."
+    intent: "open log in and sign in as the coordinator demo account"
+    timing: parallel
+    actions: 
+      - type: click
+        target: { selector: "header a[href='/login']:has-text('Log in')" }
+        done:
+          url: "**/login"
+      - type: wait
+        duration: 1000
+      - type: type
+        target: { role: textbox, name: "Email" }
+        text: "wanjiru.kamau@mzee.app"
+        delay: 45
+      - type: type
+        target: { role: textbox, name: "Password" }
+        text: "christmas2026"
+        delay: 45
+      - type: click
+        target: { selector: "main form button[type='submit']" }
+        done:
+          url: "**/coordinator"
+          timeout: 15000
+
+  - id: coordinator-overview
+    narration: "Her overview shows what needs her attention: volunteers waiting for her OK before an in-person visit, and calls to confirm."
+    intent: "show the coordinator overview with approvals and calls to confirm"
+    timing: parallel
+    actions: 
+      - type: wait
+        duration: 3000
+      - type: hover
+        target: { selector: "main button:has-text('Approve') >> nth=0" }
+      - type: wait
+        duration: 4000
+
+  - id: post-task
+    narration: "Posting a task takes seconds. This week she adds a Christmas visit, so nobody in her care spends the holidays alone. Mzee immediately ranks the best volunteers, with a plain reason for every match."
+    intent: "open post a task, pick a category and senior, post it, show the matches"
+    timing: parallel
+    actions: []
+
+  - id: volunteer-login
+    narration: "Now meet Amani. She is twenty, studies in Munich, works a side job, and speaks Swahili."
+    intent: "switch account and sign in as Amani"
+    timing: parallel
+    actions: []
+
+  - id: board
+    narration: "Her board works like a marketplace. Tasks from seniors in Germany and Kenya, ranked by language, interests and free time. Right now it is full of Christmas tasks: hanging Herbert's Christmas lights, baking biscuits, or helping at a care home party."
+    intent: "show the task board, use a filter and the search"
+    timing: parallel
+    actions: []
+
+  - id: claim
+    narration: "At the top is Grace, seventy nine, who lives alone near Nairobi. They have talked every Thursday for three weeks. Amani books this week's call with one tap."
+    intent: "open Grace's task and book it"
+    timing: parallel
+    actions: []
+
+  - id: call
+    narration: "The video call runs right inside Mzee, so no phone numbers are ever shared, and the start and end are logged automatically."
+    intent: "go to my tasks, start the call, then end it"
+    timing: parallel
+    actions: []
+
+  - id: confirm
+    narration: "Back in Nairobi, Wanjiru confirms the call happened with a single tap. It was Amani's fourth weekly call with Grace, so she earns ten credits plus a forty credit continuity bonus."
+    intent: "switch to Wanjiru and confirm Amani's call"
+    timing: parallel
+    actions: []
+
+  - id: wallet
+    narration: "Amani's wallet now holds three hundred credits. That is exactly the price of a tablet."
+    intent: "switch to Amani and open the wallet"
+    timing: parallel
+    actions: []
+
+  - id: redeem
+    narration: "She redeems it in the reward shop. A tablet for her studies, paid for by IMC."
+    intent: "open the shop and redeem the tablet"
+    timing: parallel
+    actions: []
+
+  - id: sponsor
+    narration: "And this is what IMC sees. Credits funded, hours of company, seniors reached, and every learning tool redeemed, updating live. Amani's tablet is already in the feed."
+    intent: "switch to IMC and show the sponsor dashboard"
+    timing: parallel
+    actions: []
+
+  - id: report
+    narration: "Sponsors also get an impact report, ready to share with their team."
+    intent: "open the reports page"
+    timing: parallel
+    actions: []
+
+  - id: outro
+    narration: "This Christmas, nobody should be alone. One budget. Two people helped. Gen Z, meet Mzee."
+    intent: "end on the landing page hero"
+    timing: parallel
+    actions: []
