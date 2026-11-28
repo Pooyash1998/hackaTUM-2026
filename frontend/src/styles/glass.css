@@ -1,0 +1,225 @@
+/* Liquid Glass tokens and base class. The only place backdrop-filter is allowed. */
+:root {
+  --glass-radius: 24px;
+  --glass-blur: 18px;
+  --glass-saturate: 180%;
+  --glass-fill: rgba(255, 255, 255, 0.14);
+  --glass-fill-strong: rgba(255, 255, 255, 0.24);
+  --glass-border: rgba(255, 255, 255, 0.35);
+  --glass-highlight: rgba(255, 255, 255, 0.55);
+  --glass-shadow: 0 10px 30px rgba(15, 23, 42, 0.18);
+  /* tints are more opaque than the skill template so white labels pass 4.5:1 */
+  --glass-tint-primary: rgba(0, 102, 214, 0.88);
+  --glass-tint-success: rgba(21, 128, 61, 0.9);
+  --glass-tint-danger: rgba(200, 30, 30, 0.88);
+  --glass-text: #0b1220;
+
+  --ink: #0b1220;
+  --ink-muted: #3d4658;
+  --surface: rgba(255, 255, 255, 0.92);
+  --surface-border: rgba(15, 23, 42, 0.08);
+  --focus-ring: #0066d6;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --glass-fill: rgba(30, 30, 36, 0.35);
+    --glass-fill-strong: rgba(30, 30, 36, 0.55);
+    --glass-border: rgba(255, 255, 255, 0.18);
+    --glass-highlight: rgba(255, 255, 255, 0.28);
+    --glass-text: #f5f7fb;
+
+    --ink: #f5f7fb;
+    --ink-muted: #b8c0cf;
+    --surface: rgba(22, 24, 31, 0.92);
+    --surface-border: rgba(255, 255, 255, 0.08);
+    --focus-ring: #6cb2ff;
+  }
+}
+
+.glass {
+  position: relative;
+  background: var(--glass-fill);
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+  backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+  border: 1px solid var(--glass-border);
+  border-radius: var(--glass-radius);
+  box-shadow:
+    inset 0 1px 0 var(--glass-highlight),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.06),
+    var(--glass-shadow);
+  color: var(--glass-text);
+  isolation: isolate;
+}
+
+/* specular sheen from the top-left */
+.glass::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.35) 0%,
+    rgba(255, 255, 255, 0.05) 40%,
+    rgba(255, 255, 255, 0) 60%
+  );
+  pointer-events: none;
+  z-index: -1;
+}
+
+.glass--inner {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  background: rgba(255, 255, 255, 0.1);
+  border-color: transparent;
+  box-shadow: inset 0 1px 0 var(--glass-highlight);
+}
+.glass--inner::before {
+  display: none;
+}
+.glass--prominent {
+  background: var(--glass-tint-primary);
+  color: #fff;
+}
+.glass--success {
+  background: var(--glass-tint-success);
+  color: #fff;
+}
+.glass--danger {
+  background: var(--glass-tint-danger);
+  color: #fff;
+}
+
+.glass--interactive {
+  cursor: pointer;
+  transition:
+    transform 160ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    background 160ms ease,
+    opacity 160ms ease;
+}
+.glass--interactive:hover {
+  background: var(--glass-fill-strong);
+}
+.glass--prominent.glass--interactive:hover {
+  background: rgba(0, 92, 196, 0.94);
+}
+.glass--success.glass--interactive:hover {
+  background: rgba(18, 112, 53, 0.95);
+}
+.glass--danger.glass--interactive:hover {
+  background: rgba(180, 24, 24, 0.94);
+}
+.glass--interactive:active {
+  transform: scale(0.97);
+}
+.glass--interactive:disabled,
+.glass--interactive[aria-disabled="true"] {
+  opacity: 0.5;
+  cursor: not-allowed;
+  transform: none;
+}
+.glass--interactive:focus-visible {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+/* near-solid surface for content (lists, text, forms). Not glass. */
+.surface {
+  background: var(--surface);
+  border: 1px solid var(--surface-border);
+  border-radius: var(--glass-radius);
+  color: var(--ink);
+  box-shadow: 0 4px 18px rgba(15, 23, 42, 0.08);
+}
+
+/* bottom sheet built on <dialog> */
+.glass-sheet {
+  position: fixed;
+  margin: auto auto 0;
+  width: min(100%, 36rem);
+  max-height: 88dvh;
+  padding: 0;
+  border-bottom-left-radius: 0;
+  border-bottom-right-radius: 0;
+  overflow: visible;
+  background: var(--surface);
+  color: var(--ink);
+  transition:
+    transform 280ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    opacity 200ms ease,
+    overlay 280ms allow-discrete,
+    display 280ms allow-discrete;
+  transform: translateY(100%);
+  opacity: 0;
+}
+.glass-sheet[open] {
+  transform: translateY(0);
+  opacity: 1;
+}
+@starting-style {
+  .glass-sheet[open] {
+    transform: translateY(100%);
+    opacity: 0;
+  }
+}
+.glass-sheet::backdrop {
+  background: rgba(10, 14, 24, 0.35);
+}
+@media (min-width: 768px) {
+  .glass-sheet {
+    margin: auto;
+    border-radius: var(--glass-radius);
+  }
+}
+
+/* ---- mandatory fallbacks ---- */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .glass {
+    background: rgba(245, 247, 251, 0.96);
+    color: #0b1220;
+  }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .glass {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    background: rgba(245, 247, 251, 0.98);
+    color: #0b1220;
+  }
+  .glass::before {
+    display: none;
+  }
+  .glass--prominent {
+    background: #0066d6;
+    color: #fff;
+  }
+  .glass--success {
+    background: #15803d;
+    color: #fff;
+  }
+  .glass--danger {
+    background: #c81e1e;
+    color: #fff;
+  }
+  .surface,
+  .glass-sheet {
+    background: #fff;
+    color: #0b1220;
+  }
+}
+@media (prefers-contrast: more) {
+  .glass,
+  .surface {
+    border: 2px solid currentColor;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .glass--interactive,
+  .glass-sheet {
+    transition: none;
+  }
+  .glass--interactive:active {
+    transform: none;
+  }
+}
