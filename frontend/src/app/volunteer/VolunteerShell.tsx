@@ -44,7 +44,7 @@ export function VolunteerBars() {
         </div>
       </GlassBar>
 
-      <GlassBar placement="tabs" aria-label="Volunteer" className="md:top-20!">
+      <GlassBar placement="tabs" aria-label="Volunteer">
         {TABS.map((t) => (
           <GlassButton
             key={t.href}

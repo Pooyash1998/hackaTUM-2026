@@ -11,7 +11,7 @@ Built at hackaTUM 2026 for the IMC "Tech for Good" challenge.
 | Part | Tech |
 | --- | --- |
 | Backend | Python 3.13, FastAPI, SQLModel, SQLite, pytest, managed with [uv](https://docs.astral.sh/uv/) |
-| Frontend | Next.js 16 (App Router), React, TypeScript, Tailwind v4, Liquid Glass UI |
+| Frontend | Next.js 16 (App Router), React, TypeScript, Tailwind v4, white minimal UI |
 | Calls | Jitsi Meet, embedded via iframe |
 
 ## Run it locally
@@ -55,4 +55,4 @@ Free tier: frontend on Vercel, backend Docker image on Render. See [docs/DEPLOY.
 
 - Product spec: [docs/PRD.md](docs/PRD.md)
 - Agent and team rules: [CLAUDE.md](CLAUDE.md)
-- Design system: [.claude/skills/liquid-glass-web/SKILL.md](.claude/skills/liquid-glass-web/SKILL.md)
+- Design system: [.claude/skills/mzee-ui/SKILL.md](.claude/skills/mzee-ui/SKILL.md)

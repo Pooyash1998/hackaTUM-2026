@@ -3,28 +3,23 @@ import { cx } from "./cx";
 import { GlassInnerScope } from "./GlassGroup";
 
 type Props = HTMLAttributes<HTMLElement> & {
-  // "tabs": bottom on mobile, top on desktop
+  // "tabs": bottom on mobile, under the top bar on desktop
   placement?: "top" | "bottom" | "tabs";
 };
 
+// Full-width bar with a hairline border. Height: 56px (h-14).
 export function GlassBar({ placement = "top", className, children, ...rest }: Props) {
   const pos =
     placement === "top"
-      ? "top-3"
+      ? "top-0 border-b"
       : placement === "bottom"
-        ? "bottom-[max(0.75rem,env(safe-area-inset-bottom))]"
-        : "bottom-[max(0.75rem,env(safe-area-inset-bottom))] md:top-3 md:bottom-auto";
+        ? "bottom-0 border-t pb-[env(safe-area-inset-bottom)]"
+        : "bottom-0 border-t pb-[env(safe-area-inset-bottom)] md:top-14 md:bottom-auto md:border-t-0 md:border-b md:pb-0";
   return (
-    <nav
-      className={cx(
-        "fixed inset-x-3 z-30 mx-auto flex max-w-xl items-center gap-2 rounded-full p-1.5",
-        "glass",
-        pos,
-        className,
-      )}
-      {...rest}
-    >
-      <GlassInnerScope>{children}</GlassInnerScope>
+    <nav className={cx("glass-bar fixed inset-x-0 z-30 border-line", pos, className)} {...rest}>
+      <div className="mx-auto flex h-14 max-w-xl items-center gap-1 px-3">
+        <GlassInnerScope>{children}</GlassInnerScope>
+      </div>
     </nav>
   );
 }

@@ -19,8 +19,8 @@ export function GlassGroup({ direction = "row", className, ...rest }: Props) {
       <div
         role="group"
         className={cx(
-          "glass flex gap-1 rounded-full p-1",
-          direction === "column" && "flex-col rounded-[var(--glass-radius)]",
+          "glass flex gap-1 rounded-control bg-subtle p-1",
+          direction === "column" && "flex-col",
           className,
         )}
         {...rest}

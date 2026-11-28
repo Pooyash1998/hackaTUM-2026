@@ -16,10 +16,10 @@ type Props = {
 export function GlassPill({ children, selected = false, onClick, className }: Props) {
   const inGroup = useInGlassGroup();
   const classes = cx(
-    "glass inline-flex items-center rounded-full px-3 text-sm font-medium",
+    "glass inline-flex items-center gap-1.5 rounded-full px-3 text-sm font-medium whitespace-nowrap",
     inGroup && !selected && "glass--inner",
     selected && "glass--prominent",
-    onClick ? "glass--interactive min-h-11 px-4" : "min-h-8",
+    onClick ? "glass--interactive min-h-10 px-3.5" : "min-h-7 text-xs",
     className,
   );
   if (!onClick) return <span className={classes}>{children}</span>;

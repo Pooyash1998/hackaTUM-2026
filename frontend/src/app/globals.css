@@ -3,33 +3,29 @@
 @theme inline {
   --color-ink: var(--ink);
   --color-ink-muted: var(--ink-muted);
-  --font-sans:
-    -apple-system, BlinkMacSystemFont, "SF Pro Text", var(--font-geist-sans), system-ui, sans-serif;
+  --color-line: var(--surface-border);
+  --color-subtle: var(--bg-subtle);
+  --font-sans: var(--font-geist-sans), -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
   --radius-glass: var(--glass-radius);
+  --radius-control: var(--control-radius);
 }
 
 body {
   min-height: 100dvh;
   color: var(--ink);
-  background:
-    radial-gradient(60rem 40rem at 10% -10%, #ffb37a 0%, transparent 60%),
-    radial-gradient(50rem 40rem at 110% 10%, #7aa7ff 0%, transparent 55%),
-    radial-gradient(40rem 30rem at 50% 120%, #c58bff 0%, transparent 60%), #f3efe9;
-  background-attachment: fixed;
+  background: var(--bg);
   -webkit-tap-highlight-color: transparent;
+  letter-spacing: -0.011em;
 }
 
-@media (prefers-color-scheme: dark) {
-  body {
-    background:
-      radial-gradient(60rem 40rem at 10% -10%, #8a3f12 0%, transparent 60%),
-      radial-gradient(50rem 40rem at 110% 10%, #1d3f8f 0%, transparent 55%),
-      radial-gradient(40rem 30rem at 50% 120%, #5a2a8f 0%, transparent 60%), #0d1018;
-    background-attachment: fixed;
-  }
+h1,
+h2,
+h3 {
+  letter-spacing: -0.025em;
 }
 
 :focus-visible {
-  outline: 3px solid var(--focus-ring);
+  outline: 2px solid var(--focus-ring);
   outline-offset: 2px;
 }

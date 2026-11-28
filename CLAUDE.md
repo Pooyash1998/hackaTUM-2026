@@ -41,7 +41,7 @@ frontend/
       sponsor/     dashboard
       styleguide/  all glass primitives
     lib/api.ts     typed fetch client, base URL from NEXT_PUBLIC_API_URL
-    components/glass/  GlassPanel, GlassButton, GlassPill, GlassBar, GlassSheet, GlassGroup
+    components/glass/  UI primitives: GlassPanel, GlassButton, GlassPill, GlassBar, GlassSheet, GlassGroup, Surface
     styles/glass.css
 docs/PRD.md
 ```
@@ -83,7 +83,7 @@ npm run dev                   # http://localhost:3000
 
 ## Design
 
-Apple-style Liquid Glass, adapted for the web. **Use the `liquid-glass-web` skill (`.claude/skills/liquid-glass-web/`) for every frontend change.** Short version: glass only on bars, buttons, chips and sheets; all glass comes from the shared primitives in `frontend/src/components/glass/`; tint only for state; the reduced-transparency and contrast fallbacks are mandatory.
+White, minimal, in the style of 21st.dev / shadcn. **Use the `mzee-ui` skill (`.claude/skills/mzee-ui/`) for every frontend change.** Short version: shared primitives in `frontend/src/components/glass/` (old names, new look), tokens from `frontend/src/styles/glass.css`, black primary button once per screen, hairline borders, no gradients, color only for state.
 
 ## Rules
 
