@@ -63,7 +63,7 @@ segments:
         duration: 5000
 
   - id: coordinator-login
-    narration: "Let's start with Wanjiru, who runs the Nairobi Elder Care Network. She signs in with one tap."
+    narration: "Let's start with Wanjiru, who runs the Nairobi Elder Care Network. She signs in."
     intent: "open log in and sign in as the coordinator demo account"
     timing: parallel
     actions: 
