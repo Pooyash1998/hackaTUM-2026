@@ -62,19 +62,23 @@ npm install
 npm run dev                   # http://localhost:3000
 ```
 
-## API (draft, keep in sync with code)
+## API (keep in sync with code, full shapes in `backend/API.md`)
 
-- `GET/POST /seniors`, `GET/POST /volunteers`, `GET /volunteers/{id}`
-- `POST /requests` -> runs matching, creates up to N `offered` matches, returns them
-- `GET /volunteers/{id}/matches`
-- `POST /matches/{id}/accept`, `POST /matches/{id}/decline`
-- `POST /sessions` (from an accepted match) -> returns `jitsi_url`
-- `POST /sessions/{id}/end`
-- `POST /sessions/{id}/confirm` `{rating: "up" | "down"}` -> writes ledger rows on "up"
+- `GET /health`, `POST /admin/reset` -> wipe and reseed (for demo rehearsals)
+- `GET/POST /seniors` (`?coordinator_id=`), `GET /seniors/{id}`
+- `GET/POST /volunteers`, `GET /volunteers/{id}`
+- `GET /coordinators`, `GET /coordinators/{id}`, `GET /coordinators/{id}/sessions` (awaiting confirmation, `?status=all` for every session)
+- `GET /sponsors`
+- `POST /requests` -> runs matching, creates up to N `offered` matches, returns `{request, matches}`
+- `GET /requests` (`?coordinator_id=&senior_id=&status=`), `GET /requests/{id}` -> `{request, matches}`
+- `GET /volunteers/{id}/matches` -> flat inbox rows with senior details embedded (`?status=all` for history)
+- `GET /matches/{id}`, `POST /matches/{id}/accept`, `POST /matches/{id}/decline`
+- `POST /sessions` `{match_id}` (from an accepted match) -> session with `jitsi_url`
+- `GET /sessions/{id}`, `POST /sessions/{id}/end`
+- `POST /sessions/{id}/confirm` `{rating: "up" | "down", coordinator_id?}` -> writes ledger rows on "up"
 - `GET /volunteers/{id}/wallet` -> balance + ledger rows
-- `GET /rewards`, `POST /redemptions`
+- `GET /rewards`, `POST /redemptions` `{volunteer_id, reward_id}`, `GET /volunteers/{id}/redemptions`
 - `GET /sponsors/{id}/dashboard` -> credits funded, hours of company, seniors reached, rewards redeemed
-- `POST /admin/reset` -> wipe and reseed (for demo rehearsals)
 
 ## Design
 
