@@ -1,5 +1,7 @@
 """The demo loop end to end through the HTTP API."""
 
+from app.schemas import room_name
+
 
 def find(rows, key, value):
     return next(r for r in rows if r[key] == value)
@@ -47,7 +49,8 @@ def test_full_loop(client):
 
     # call
     sess = client.post("/sessions", json={"match_id": top["id"]}).json()
-    assert sess["jitsi_url"] == f"https://meet.jit.si/mzee-{sess['id']}"
+    assert sess["jitsi_url"] == f"https://meet.jit.si/{room_name(sess['id'])}"
+    assert len(room_name(sess["id"])) > 20
     assert sess["status"] == "live"
     assert client.post("/sessions", json={"match_id": top["id"]}).json()["id"] == sess["id"]
     loaded = client.get(f"/sessions/{sess['id']}").json()
