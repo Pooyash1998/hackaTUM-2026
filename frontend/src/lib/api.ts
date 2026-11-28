@@ -158,6 +158,103 @@ export type RequestResult = {
   matches: RequestedMatch[];
 };
 
+// ---- Coordinator task board types (approvals, post a task). Category, Task, TaskMode live in the task board block ----
+
+// Task as embedded in an approval row; senior detail fields are optional here
+export type ApprovalTask = Omit<
+  Task,
+  "senior_age" | "senior_languages" | "senior_interests" | "senior_accessibility_needs" | "status"
+> &
+  Partial<Pick<Task, "senior_age" | "senior_languages">> & {
+    senior_country?: string;
+    status: string;
+  };
+
+export type ApprovalVolunteer = {
+  id?: number;
+  name: string;
+  age: number | null;
+  city: string;
+  verified: boolean;
+  languages: string[];
+  skills: string[];
+  sessions_done: number;
+  thumbs_up_rate: number | null; // 0..1
+};
+
+export type Approval = {
+  id: number; // match id
+  request_id: number;
+  volunteer_id: number;
+  status: string;
+  reason?: string;
+  created_at?: string;
+  task: ApprovalTask;
+  volunteer: ApprovalVolunteer;
+};
+
+export type TaskCreate = {
+  senior_id: number;
+  category: string;
+  title: string;
+  description: string;
+  starts_at: string;
+  duration_minutes: number;
+  mode: TaskMode;
+  language: string;
+  // legacy fields, derived from the above
+  type: "call" | "visit" | "event";
+  time_window: TimeWindow;
+  note: string;
+};
+
+export type TaskResult = {
+  request: RequestResult["request"] & Partial<ApprovalTask>;
+  matches: RequestedMatch[];
+};
+
+type Loose = Record<string, unknown>;
+
+// Accepts nested {task, volunteer} or flat match rows
+function toApproval(row: Loose): Approval {
+  const flat = row as Loose & Approval;
+  const task = (row.task ?? row.request) as ApprovalTask | undefined;
+  const v = row.volunteer as ApprovalVolunteer | undefined;
+  return {
+    ...flat,
+    task: task ?? {
+      id: flat.request_id,
+      senior_id: row.senior_id as number,
+      senior_first_name: row.senior_first_name as string,
+      senior_country: row.senior_country as string,
+      category: row.category as string,
+      title: (row.title as string) ?? "",
+      description: (row.description as string) ?? "",
+      mode: (row.mode as TaskMode) ?? "in_person",
+      starts_at: row.starts_at as string,
+      duration_minutes: (row.duration_minutes as number) ?? 60,
+      credits: (row.credits as number) ?? 0,
+      requires_verified: Boolean(row.requires_verified),
+      city: (row.city as string) ?? (row.senior_city as string) ?? null,
+      district: (row.district as string) ?? null,
+      status: "claimed",
+    },
+    volunteer: v ?? {
+      id: flat.volunteer_id,
+      name: (row.volunteer_name as string) ?? "A volunteer",
+      age: (row.volunteer_age as number) ?? null,
+      city: (row.volunteer_city as string) ?? "",
+      verified: Boolean(row.volunteer_verified),
+      languages: (row.volunteer_languages as string[]) ?? [],
+      skills: (row.volunteer_skills as string[]) ?? [],
+      sessions_done: (row.sessions_done as number) ?? 0,
+      thumbs_up_rate: (row.thumbs_up_rate as number) ?? null,
+    },
+  };
+}
+
+// ---- end coordinator task board types ----
+
 export type Dashboard = {
   sponsor_id: number;
   name: string;
@@ -251,5 +348,108 @@ export const api = {
   seniors: (coordinatorId: number) => http<Senior[]>(`/seniors?coordinator_id=${coordinatorId}`),
   addSenior: (body: SeniorCreate) => post<Senior>("/seniors", body),
   postRequest: (body: RequestCreate) => post<RequestResult>("/requests", body),
+  // ---- coordinator task board: approvals, post a task (categories: taskApi.categories) ----
+  approvals: (coordinatorId: number) =>
+    http<Loose[]>(`/coordinators/${coordinatorId}/approvals`).then((rows) => rows.map(toApproval)),
+  approve: (matchId: number, coordinatorId?: number) =>
+    post<Loose>(`/matches/${matchId}/approve`, { coordinator_id: coordinatorId }),
+  reject: (matchId: number, coordinatorId?: number) =>
+    post<Loose>(`/matches/${matchId}/reject`, { coordinator_id: coordinatorId }),
+  postTask: (body: TaskCreate) => post<TaskResult>("/requests", body),
+  // ---- end coordinator task board ----
   dashboard: (sponsorId: number) => http<Dashboard>(`/sponsors/${sponsorId}/dashboard`),
 };
+
+// ---- Task board: categories, board, claim, my tasks (volunteer side) ----
+
+export type TaskMode = "remote" | "in_person";
+
+export type Category = {
+  key: string;
+  label: string;
+  credits: number;
+  mode: TaskMode;
+  duration_minutes: number;
+  requires_verified: boolean;
+  safety_note: string | null;
+};
+
+export type Task = {
+  id: number;
+  senior_id: number;
+  category: string;
+  title: string;
+  description: string;
+  mode: TaskMode;
+  starts_at: string;
+  duration_minutes: number;
+  credits: number;
+  requires_verified: boolean;
+  city: string | null;
+  district: string | null;
+  status: "open" | "claimed" | "done" | "cancelled";
+  language?: string | null;
+  senior_first_name: string;
+  senior_age: number | null;
+  senior_city?: string | null;
+  senior_languages: string[];
+  senior_interests: string[];
+  senior_accessibility_needs: string[];
+  coordinator_id?: number | null;
+  coordinator_organisation?: string | null;
+};
+
+export type BoardTask = Task & {
+  score: number;
+  reason: string;
+  distance_km: number | null;
+  eligible: boolean;
+  locked_reason: string | null;
+  picked_for_you: boolean;
+  regular: boolean;
+};
+
+export type Board = {
+  categories: { key: string; label: string; count: number }[];
+  tasks: BoardTask[];
+};
+
+export type ClaimStatus =
+  "offered" | "accepted" | "pending_approval" | "rejected" | "declined" | "closed";
+
+// A volunteer's match with its task embedded
+export type MyTask = {
+  id: number;
+  request_id: number;
+  volunteer_id: number;
+  status: ClaimStatus;
+  reason?: string;
+  session_id?: number | null;
+  session_status?: SessionStatus | null;
+  credits_awarded?: number | null;
+  task: Task;
+};
+
+export const taskApi = {
+  categories: () => http<Category[]>("/categories"),
+  board: (volunteerId: number, category?: string) =>
+    http<Board>(
+      `/volunteers/${volunteerId}/board${category ? `?category=${encodeURIComponent(category)}` : ""}`,
+    ),
+  claim: (requestId: number, volunteerId: number) =>
+    post<MyTask>(`/requests/${requestId}/claim`, { volunteer_id: volunteerId }),
+  myTasks: (volunteerId: number) => http<MyTask[]>(`/volunteers/${volunteerId}/tasks`),
+  // Org name for "X will confirm you soon"
+  async coordinatorOrg(task: Task): Promise<string | null> {
+    if (task.coordinator_organisation) return task.coordinator_organisation;
+    try {
+      const coordinatorId =
+        task.coordinator_id ?? (await http<Senior>(`/seniors/${task.senior_id}`)).coordinator_id;
+      return (await http<Coordinator>(`/coordinators/${coordinatorId}`)).organisation;
+    } catch {
+      return null;
+    }
+  },
+};
+
+// ---- end task board ----

@@ -1,5 +1,5 @@
-import { Inbox } from "./Inbox";
+import { Board } from "./_tasks/Board";
 
-export default function VolunteerInboxPage() {
-  return <Inbox />;
+export default function VolunteerTasksPage() {
+  return <Board />;
 }
