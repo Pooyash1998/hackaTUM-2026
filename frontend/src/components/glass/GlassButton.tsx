@@ -1,0 +1,68 @@
+"use client";
+
+import Link from "next/link";
+import type { ButtonHTMLAttributes, ReactNode } from "react";
+import { cx } from "./cx";
+import { useInGlassGroup } from "./GlassGroup";
+import { feedback } from "./useFeedback";
+
+export type GlassButtonVariant = "glass" | "prominent" | "success" | "danger";
+
+type Props = Omit<ButtonHTMLAttributes<HTMLButtonElement>, "children"> & {
+  variant?: GlassButtonVariant;
+  size?: "md" | "lg";
+  icon?: boolean;
+  block?: boolean;
+  href?: string;
+  children: ReactNode;
+};
+
+export function GlassButton({
+  variant = "glass",
+  size = "md",
+  icon = false,
+  block = false,
+  href,
+  className,
+  onClick,
+  type = "button",
+  children,
+  ...rest
+}: Props) {
+  const inGroup = useInGlassGroup();
+  const classes = cx(
+    "glass glass--interactive inline-flex items-center justify-center gap-2 rounded-full font-semibold select-none",
+    inGroup && variant === "glass" && "glass--inner",
+    variant !== "glass" && `glass--${variant}`,
+    icon
+      ? size === "lg"
+        ? "h-14 w-14"
+        : "h-11 w-11"
+      : size === "lg"
+        ? "min-h-14 px-7 text-lg"
+        : "min-h-11 px-5 text-base",
+    block && "w-full",
+    className,
+  );
+
+  if (href) {
+    return (
+      <Link href={href} className={classes} onClick={() => feedback()}>
+        {children}
+      </Link>
+    );
+  }
+  return (
+    <button
+      type={type}
+      className={classes}
+      onClick={(e) => {
+        feedback();
+        onClick?.(e);
+      }}
+      {...rest}
+    >
+      {children}
+    </button>
+  );
+}
