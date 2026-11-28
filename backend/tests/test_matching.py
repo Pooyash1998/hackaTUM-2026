@@ -141,7 +141,9 @@ def test_amani_ranks_first_for_grace(seeded_db):
     for ref in (WINTER, SUMMER, None):
         ranked = matching.rank(db, req, ref)
         assert ranked[0].volunteer.name == "Amani"
-        assert ranked[0].reason == "Speaks Swahili, likes football, free Thursdays"
+        assert (
+            ranked[0].reason == "Met Grace before, speaks Swahili, likes football, free Thursdays"
+        )
     offers = matching.create_offers(db, req)
     amani = db.exec(select(Volunteer).where(Volunteer.name == "Amani")).one()
     assert offers[0].volunteer_id == amani.id

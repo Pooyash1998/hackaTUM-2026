@@ -29,7 +29,7 @@ def test_full_loop(client):
     assert body["request"]["status"] == "open"
     top = body["matches"][0]
     assert top["volunteer_id"] == amani["id"]
-    assert top["reason"] == "Speaks Swahili, likes football, free Thursdays"
+    assert top["reason"] == "Met Grace before, speaks Swahili, likes football, free Thursdays"
 
     # volunteer sees it in the inbox with senior details embedded
     inbox = client.get(f"/volunteers/{amani['id']}/matches").json()
@@ -65,13 +65,16 @@ def test_full_loop(client):
     conf = client.post(
         f"/sessions/{sess['id']}/confirm", json={"rating": "up", "coordinator_id": coord_id}
     ).json()
-    assert conf["credits_awarded"] == 10
-    assert conf["ledger_rows"][0]["sponsor_id"] == imc["id"]
+    # 4th weekly call with Grace: call credits plus the continuity bonus
+    assert conf["credits_awarded"] == 50
+    assert conf["bonus_awarded"] is True
+    assert [r["kind"] for r in conf["ledger_rows"]] == ["earn", "bonus"]
+    assert all(r["sponsor_id"] == imc["id"] for r in conf["ledger_rows"])
     assert client.get(f"/coordinators/{coord_id}/sessions").json() == []
 
     # wallet +10
     wallet = client.get(f"/volunteers/{amani['id']}/wallet").json()
-    assert wallet["balance"] == wallet_before["balance"] + 10
+    assert wallet["balance"] == wallet_before["balance"] + 50
     assert wallet["rows"][0]["session_id"] == sess["id"]
 
     # the done request leaves the inbox
@@ -83,14 +86,15 @@ def test_full_loop(client):
     tablet = find(client.get("/rewards").json(), "name", "Tablet")
     red = client.post("/redemptions", json={"volunteer_id": amani["id"], "reward_id": tablet["id"]})
     assert red.status_code == 200
-    assert red.json()["balance_after"] == wallet["balance"] - tablet["credit_price"]
+    assert wallet["balance"] == tablet["credit_price"]
+    assert red.json()["balance_after"] == 0
 
     # sponsor dashboard moved
     dash = client.get(f"/sponsors/{imc['id']}/dashboard").json()
-    assert dash["credits_funded"] == dash_before["credits_funded"] + 10
-    assert dash["hours_of_company"] == dash_before["hours_of_company"] + 0.5
+    assert dash["credits_funded"] == dash_before["credits_funded"] + 50
+    assert abs(dash["hours_of_company"] - dash_before["hours_of_company"] - 0.5) < 0.01
     assert dash["sessions_confirmed"] == dash_before["sessions_confirmed"] + 1
-    assert dash["seniors_reached"] == dash_before["seniors_reached"] + 1
+    assert dash["seniors_reached"] == dash_before["seniors_reached"]  # Grace was reached before
     assert dash["rewards_redeemed"] == dash_before["rewards_redeemed"] + 1
     tablets = find(dash["rewards_by_type"], "name", "Tablet")["count"]
     assert tablets == find(dash_before["rewards_by_type"], "name", "Tablet")["count"] + 1
@@ -128,8 +132,8 @@ def test_decline_refills_offers(client):
 def test_admin_reset_and_health(client):
     assert client.get("/health").json() == {"status": "ok"}
     res = client.post("/admin/reset").json()
-    assert res["ok"] and res["counts"]["volunteers"] == 40
-    assert len(client.get("/coordinators").json()) == 4
+    assert res["ok"] and res["counts"]["volunteers"] == 150
+    assert len(client.get("/coordinators").json()) == 8
 
 
 def test_validation(client):

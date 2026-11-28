@@ -94,8 +94,8 @@ def test_redemption_writes_negative_row(seeded_db):
 
 
 def test_api_redemption_insufficient_balance(client):
-    vols = client.get("/volunteers").json()
-    broke = next(v for v in vols if v["name"] == "Wafula")
+    new = {"name": "Newbie", "age": 19, "country": "Kenya", "languages": ["Swahili"]}
+    broke = client.post("/volunteers", json=new).json()
     laptop = next(r for r in client.get("/rewards").json() if r["name"] == "Laptop")
     res = client.post("/redemptions", json={"volunteer_id": broke["id"], "reward_id": laptop["id"]})
     assert res.status_code == 400
@@ -106,8 +106,11 @@ def test_seeded_history_balance(seeded_db):
     db = seeded_db
     amani = db.exec(select(Volunteer).where(Volunteer.name == "Amani")).one()
     grace = db.exec(select(Senior).where(Senior.first_name == "Grace")).one()
-    assert ledger.balance(db, amani.id) == 190
-    assert ledger.pair_weeks(db, amani.id, grace.id) == 0
+    # 3 earlier weekly calls with Grace; the live 4th adds 10 + 40 bonus = tablet price
+    assert ledger.balance(db, amani.id) == 250
+    assert ledger.pair_weeks(db, amani.id, grace.id) == 3
+    assert ledger.pair_bonuses(db, amani.id, grace.id) == 0
+    assert ledger.earned_in_week(db, amani.id) == 0
 
 
 def _start_grace_session(client):
