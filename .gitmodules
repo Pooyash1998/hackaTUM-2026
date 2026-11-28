@@ -1,0 +1,3 @@
+[submodule ".claude/skills/ndemo"]
+	path = .claude/skills/ndemo
+	url = https://github.com/splitbrain/ndemo

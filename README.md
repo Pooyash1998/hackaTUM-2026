@@ -6,6 +6,21 @@ Mzee matches young volunteers with lonely seniors for calls and visits in a lang
 
 Built at hackaTUM 2026 for the IMC "Tech for Good" challenge.
 
+Live: [mzee-imc.vercel.app](https://mzee-imc.vercel.app)
+
+## The story
+
+It's Christmas Eve. Grace, 79, lives alone near Nairobi and hasn't spoken to anyone in four days. In Munich, Amani, 20, speaks Swahili and wants to help, but works weekends to pay rent. Mzee brings them together:
+
+- **Care homes** post what their seniors need, from a weekly video chat to Christmas decorating.
+- **Volunteers** pick tasks from a board ranked by shared language, interests and free time, with a plain-language reason for every match.
+- **Calls happen in the app**, the care home confirms with one tap, and the volunteer earns credits for learning tools like tablets and laptops.
+- **Sponsors** like IMC fund the credits and watch the impact live: hours of company, seniors reached, rewards redeemed.
+
+One budget. Two people helped.
+
+**[Read more: inspiration, how we built it, challenges and what's next](docs/ABOUT.md)**
+
 ## Stack
 
 | Part | Tech |
@@ -51,8 +66,20 @@ Tests: `cd backend && uv run pytest`. Reset demo data any time with `POST /admin
 
 Free tier: frontend on Vercel, backend Docker image on Render. See [docs/DEPLOY.md](docs/DEPLOY.md).
 
+## Demo video
+
+The pitch video is scripted in [demo/pitch/pitch.yaml](demo/pitch/pitch.yaml) and rendered with [ndemo](https://github.com/splitbrain/ndemo) (a git submodule), narrated by ElevenLabs. With the backend on :8000 and the frontend on :3000 running:
+
+```bash
+git submodule update --init
+cd .claude/skills/ndemo && git apply ../../../demo/ndemo-voices.patch && npm install && npm run build && cd -
+npx -y @elevenlabs/cli@latest onboard init   # puts ELEVENLABS_API_KEY in .env (gitignored)
+.claude/skills/ndemo/ndemo render demo/pitch/pitch.yaml   # writes demo/pitch/pitch.mp4
+```
+
 ## Docs
 
+- Project story: [docs/ABOUT.md](docs/ABOUT.md)
 - Product spec: [docs/PRD.md](docs/PRD.md)
 - Agent and team rules: [CLAUDE.md](CLAUDE.md)
 - Design system: [.claude/skills/mzee-ui/SKILL.md](.claude/skills/mzee-ui/SKILL.md)
