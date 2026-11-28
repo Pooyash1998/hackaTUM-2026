@@ -3,6 +3,7 @@
 from datetime import UTC, datetime, timedelta
 
 from app.config import CONFIG
+from app.schemas import room_name
 
 
 def find(rows, key, value):
@@ -179,7 +180,8 @@ def test_demo_arc_from_the_board(client):
     grace_chat = board(client, amani["id"])["tasks"][0]
     m = client.post(f"/requests/{grace_chat['id']}/claim", json={"volunteer_id": amani["id"]})
     sess = client.post("/sessions", json={"match_id": m.json()["id"]}).json()
-    assert sess["jitsi_url"] == f"https://meet.jit.si/mzee-{sess['id']}"
+    assert sess["jitsi_url"] == f"https://meet.jit.si/{room_name(sess['id'])}"
+    assert len(room_name(sess["id"])) > 20
     client.post(f"/sessions/{sess['id']}/end")
     conf = client.post(f"/sessions/{sess['id']}/confirm", json={"rating": "up"}).json()
     assert conf["credits_awarded"] == 50 and conf["bonus_awarded"] is True

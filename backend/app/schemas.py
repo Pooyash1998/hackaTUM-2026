@@ -1,5 +1,8 @@
 """Request and response models, plus helpers that build flat responses."""
 
+import hashlib
+import hmac
+import os
 from datetime import datetime
 from typing import Literal
 
@@ -417,8 +420,15 @@ def time_label(window: dict, starts_at: datetime | None = None, country: str = "
     return f"{day} {local.day} {MONTHS[local.month - 1]}, {span}"
 
 
+def room_name(session_id: int) -> str:
+    # unguessable but stable per session, so Jitsi doesn't flag the room as unsafe
+    secret = os.environ.get("JITSI_ROOM_SECRET", "mzee-demo-rooms").encode()
+    token = hmac.new(secret, str(session_id).encode(), hashlib.sha256).hexdigest()[:16]
+    return f"mzee-{session_id}-{token}"
+
+
 def jitsi_url(session_id: int, kind: str) -> str | None:
-    return f"{CONFIG['jitsi_base_url']}/mzee-{session_id}" if kind == "call" else None
+    return f"{CONFIG['jitsi_base_url']}/{room_name(session_id)}" if kind == "call" else None
 
 
 def session_status(s: Session) -> str:
@@ -555,7 +565,7 @@ def session_out(db: DB, s: Session) -> SessionOut:
         senior_first_name=senior.first_name,
         coordinator_id=senior.coordinator_id,
         jitsi_url=jitsi_url(s.id, s.type),
-        room_name=f"mzee-{s.id}",
+        room_name=room_name(s.id),
         status=session_status(s),
         started_at=s.started_at,
         ended_at=s.ended_at,

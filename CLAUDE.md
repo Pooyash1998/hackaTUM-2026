@@ -16,7 +16,7 @@ Build this loop first in its simplest form, then polish. Do not start features o
 
 - `backend/`: Python 3.13 managed with uv (`pyproject.toml` + `uv.lock`, no requirements.txt), FastAPI, SQLModel on SQLite (`backend/mzee.db`), pytest
 - `frontend/`: Next.js 16 (App Router, `src/` dir) + TypeScript + Tailwind v4. Responsive web app: desktop marketplace layout (sidebar, filters, card grids, via `components/AppShell.tsx`), mobile collapses to bottom tabs. Talks to FastAPI over REST; no Next API routes or server actions for app data. This Next version has breaking changes vs. older training data: read `frontend/AGENTS.md` and the guides in `frontend/node_modules/next/dist/docs/` before writing Next-specific code. `cacheComponents` is on
-- Calls: Jitsi Meet embedded via iframe, room name per session (`mzee-<session_id>`)
+- Calls: Jitsi Meet embedded via iframe, room name per session (`mzee-<session_id>-<hmac token>`, unguessable so Jitsi does not flag it)
 - No real auth: a role switch (volunteer / coordinator / sponsor) and a user picker from seeded data
 
 ## Layout
