@@ -67,16 +67,18 @@ export type LineIconName = keyof typeof ICONS;
 export function LineIcon({
   name,
   className = "size-5",
+  strokeWidth = 1.5,
 }: {
   name: LineIconName;
   className?: string;
+  strokeWidth?: number;
 }) {
   return (
     <svg
       viewBox="0 0 24 24"
       fill="none"
       stroke="currentColor"
-      strokeWidth="1.5"
+      strokeWidth={strokeWidth}
       strokeLinecap="round"
       strokeLinejoin="round"
       className={className}
