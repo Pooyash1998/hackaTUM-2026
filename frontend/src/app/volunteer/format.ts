@@ -38,6 +38,8 @@ export function formatClock(seconds: number) {
   return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
 }
 
+export const sentence = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+
 export function plainError(e: unknown) {
   if (e instanceof ApiError) return e.message || "Something went wrong. Please try again.";
   if (e instanceof TypeError) return "Can't reach the server. Check your connection and try again.";

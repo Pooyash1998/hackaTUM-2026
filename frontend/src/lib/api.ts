@@ -38,6 +38,7 @@ export type MatchOffer = {
   senior_languages: string[];
   senior_interests: string[];
   session_id?: number | null;
+  session_status?: "live" | "ended" | "confirmed" | "flagged" | null;
 };
 
 export type CallSession = {
@@ -47,6 +48,7 @@ export type CallSession = {
   senior_first_name?: string;
   started_at: string;
   ended_at: string | null;
+  duration_seconds?: number | null;
   rating: "up" | "down" | null;
 };
 

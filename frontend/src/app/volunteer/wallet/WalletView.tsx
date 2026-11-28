@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { GlassButton, GlassPanel, Surface } from "@/components/glass";
 import { api, type LedgerRow, type Wallet } from "@/lib/api";
 import { useIdentity } from "@/lib/identity";
-import { formatDate, plainError } from "../format";
+import { formatDate, plainError, sentence } from "../format";
 
 const KIND_LABEL: Record<LedgerRow["kind"], string> = {
   earn: "Earned",
@@ -95,7 +95,7 @@ export function WalletView() {
                 return (
                   <li key={r.id} className="flex items-center justify-between gap-3 px-4 py-3">
                     <div className="flex min-w-0 flex-col">
-                      <span className="font-medium">{r.reason}</span>
+                      <span className="font-medium">{sentence(r.reason)}</span>
                       <span className="text-sm text-ink-muted">
                         {[KIND_LABEL[r.kind], formatDate(r.created_at)].filter(Boolean).join(", ")}
                       </span>
