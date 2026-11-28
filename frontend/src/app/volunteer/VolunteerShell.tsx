@@ -16,7 +16,7 @@ export function IdentityGuard() {
   const me = useIdentity();
   const router = useRouter();
   useEffect(() => {
-    if (me === null || (me && me.role !== "volunteer")) router.replace("/");
+    if (me === null || (me && me.role !== "volunteer")) router.replace("/login");
   }, [me, router]);
   return null;
 }

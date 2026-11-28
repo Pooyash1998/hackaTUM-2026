@@ -3,7 +3,18 @@
 import { useSyncExternalStore } from "react";
 
 export type Role = "volunteer" | "coordinator" | "sponsor";
-export type Identity = { role: Role; id: number; name: string };
+export type Identity = { role: Role; id: number; name: string; email?: string };
+
+// Demo emails are derived from names: "Wanjiru Kamau" -> wanjiru.kamau@mzee.app
+export function emailFor(name: string) {
+  const local = name
+    .normalize("NFD")
+    .toLowerCase()
+    .replace(/[^a-z\s]/g, "")
+    .trim()
+    .replace(/\s+/g, ".");
+  return `${local || "volunteer"}@mzee.app`;
+}
 
 const KEY = "mzee.identity";
 const listeners = new Set<() => void>();

@@ -10,7 +10,7 @@ export function SponsorBar() {
   const me = useIdentity();
   const router = useRouter();
   useEffect(() => {
-    if (me === null || (me && me.role !== "sponsor")) router.replace("/");
+    if (me === null || (me && me.role !== "sponsor")) router.replace("/login");
   }, [me, router]);
 
   return (
