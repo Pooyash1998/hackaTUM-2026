@@ -1,414 +1,519 @@
+titleCard:
+  title: "Mzee"
+  subtitle: "Gen Z, meet Mzee. Company for seniors, learning tools for young volunteers."
+  duration: 3000
 app:
-  url: http://localhost:3000/
+  url: "http://localhost:3000/"
   viewport:
     width: 1440
     height: 900
   scale: 2
   zoom: 1
-  colorScheme: light
+  colorScheme: "light"
   setup:
-    # fresh, deterministic demo data before every run
-    - run: curl -s -X POST http://localhost:8000/admin/reset > /dev/null
-    # sign out if a previous run left someone signed in
-    - type: click
-      target: { selector: "header button[aria-haspopup='menu']:visible" }
+    - run: "curl -s -X POST http://localhost:8000/admin/reset > /dev/null"
+    - type: "click"
+      target:
+        selector: "header button[aria-haspopup='menu']:visible"
       if:
         visible: "header button[aria-haspopup='menu']:visible"
-    - type: click
-      target: { role: menuitem, name: "Sign out" }
-      if:
-        visible: "header button[aria-haspopup='menu']:visible"
+    - type: "click"
+      target:
+        role: "menuitem"
+        name: "Sign out"
       done:
         hidden: "header button[aria-haspopup='menu']:visible"
-
-titleCard:
-  title: "Mzee"
-  subtitle: "Gen Z, meet Mzee. Company for seniors, learning tools for young volunteers."
-  duration: 3000
-
+      if:
+        visible: "header button[aria-haspopup='menu']:visible"
 tts:
-  provider: openai
-  voice: nova
-  speed: 1.05
-
+  provider: "macos"
+  voice: "Samantha"
+  speed: 1
 recording:
   outputDir: "."
   fps: 30
-
 segments:
-  - id: intro
+  - id: "intro"
     narration: "It's Christmas Eve. Grace is seventy nine, lives alone near Nairobi, and hasn't spoken to anyone in four days. In care homes, six in ten residents feel lonely, and staff barely have time to talk. Meanwhile, students like Amani want to help, but work weekends to pay the rent. Mzee, Swahili for a respected elder, brings them together."
     intent: "show the landing page hero"
-    timing: parallel
-    actions: 
-      - type: wait
+    actions:
+      - type: "wait"
         duration: 2500
-      - type: hover
-        target: { role: link, name: "I run a care home" }
-      - type: wait
+      - type: "hover"
+        target:
+          role: "link"
+          name: "I run a care home"
+      - type: "wait"
         duration: 14000
-
-  - id: how-it-works
+    timing: "parallel"
+    audioDuration: 21050
+    videoDuration: 21051
+  - id: "how-it-works"
     narration: "Care homes post what their residents need. Young volunteers pick a task in a language they share. Every confirmed hour earns credits for laptops, tablets and mobile data, funded by sponsors like IMC."
     intent: "scroll through how it works and who it is for"
-    timing: parallel
-    actions: 
-      - type: scroll
-        target: { role: heading, name: "Company in three steps." }
-      - type: wait
+    actions:
+      - type: "scroll"
+        target:
+          role: "heading"
+          name: "Company in three steps."
+      - type: "wait"
         duration: 5000
-      - type: scroll
-        target: { role: heading, name: "One platform, three sides." }
-      - type: wait
+      - type: "scroll"
+        target:
+          role: "heading"
+          name: "One platform, three sides."
+      - type: "wait"
         duration: 5000
-
-  - id: coordinator-login
+    timing: "parallel"
+    audioDuration: 12165
+    videoDuration: 12167
+  - id: "coordinator-login"
     narration: "Let's start with Wanjiru, who runs the Nairobi Elder Care Network. She signs in."
     intent: "open log in and sign in as the coordinator demo account"
-    timing: parallel
-    actions: 
-      - type: click
-        target: { selector: "header a[href='/login']:has-text('Log in')" }
+    actions:
+      - type: "click"
+        target:
+          selector: "header a[href='/login']:has-text('Log in')"
         done:
           url: "**/login"
-      - type: wait
+      - type: "wait"
         duration: 1000
-      - type: type
-        target: { role: textbox, name: "Email" }
+      - type: "type"
+        target:
+          role: "textbox"
+          name: "Email"
         text: "wanjiru.kamau@mzee.app"
         delay: 45
-      - type: type
-        target: { role: textbox, name: "Password" }
+      - type: "type"
+        target:
+          role: "textbox"
+          name: "Password"
         text: "christmas2026"
         delay: 45
-      - type: click
-        target: { selector: "main form button[type='submit']" }
+      - type: "click"
+        target:
+          selector: "main form button[type='submit']"
         done:
           url: "**/coordinator"
           timeout: 15000
-
-  - id: coordinator-overview
+    timing: "parallel"
+    audioDuration: 5205
+    videoDuration: 5704
+  - id: "coordinator-overview"
     narration: "Her overview shows what needs her attention: volunteers waiting for her OK before an in-person visit, and calls to confirm."
     intent: "show the coordinator overview with approvals and calls to confirm"
-    timing: parallel
-    actions: 
-      - type: wait
+    actions:
+      - type: "wait"
         duration: 3000
-      - type: hover
-        target: { selector: "main button:has-text('Approve') >> nth=0" }
-      - type: wait
+      - type: "hover"
+        target:
+          selector: "main button:has-text('Approve') >> nth=0"
+      - type: "wait"
         duration: 4000
-
-  - id: post-task
+    timing: "parallel"
+    audioDuration: 7205
+    videoDuration: 7441
+  - id: "post-task"
     narration: "Posting a task takes seconds. This week she adds a Christmas visit, so nobody in her care spends the holidays alone. Mzee immediately ranks the best volunteers, with a plain reason for every match."
     intent: "open post a task, pick a category and senior, post it, show the matches"
-    timing: parallel
-    actions: 
-      - type: click
-        target: { role: link, name: "Post a task" }
+    actions:
+      - type: "click"
+        target:
+          role: "link"
+          name: "Post a task"
         done:
           url: "**/coordinator/requests"
-      - type: wait
+      - type: "wait"
         duration: 1200
-      - type: click
-        target: { role: button, name: "Njeri" }
-      - type: wait
+      - type: "click"
+        target:
+          role: "button"
+          name: "Njeri"
+      - type: "wait"
         duration: 600
-      - type: click
-        target: { role: button, name: "Christmas 40 credits" }
-      - type: wait
+      - type: "click"
+        target:
+          role: "button"
+          name: "Christmas 40 credits"
+      - type: "wait"
         duration: 800
-      - type: type
-        target: { role: textbox, name: "Description" }
+      - type: "type"
+        target:
+          role: "textbox"
+          name: "Description"
         text: "Njeri would love help putting up decorations and baking Christmas biscuits."
         delay: 25
-      - type: scroll
-        target: { role: button, name: "Post task" }
-      - type: click
-        target: { role: button, name: "Post task" }
+      - type: "scroll"
+        target:
+          role: "button"
+          name: "Post task"
+      - type: "click"
+        target:
+          role: "button"
+          name: "Post task"
         done:
           networkIdle: true
           stable: 600
-      - type: wait
+      - type: "wait"
         duration: 4500
-
-  - id: volunteer-login
+    timing: "parallel"
+    audioDuration: 11735
+    videoDuration: 12781
+  - id: "volunteer-login"
     narration: "Now meet Amani. She is twenty, studies in Munich, works a side job, and speaks Swahili."
     intent: "switch account and sign in as Amani"
-    timing: parallel
-    actions: 
-      - type: click
-        target: { selector: "header button[aria-haspopup='menu']:visible" }
-      - type: wait
+    actions:
+      - type: "click"
+        target:
+          selector: "header button[aria-haspopup='menu']:visible"
+      - type: "wait"
         duration: 700
-      - type: click
-        target: { role: menuitem, name: "Switch account" }
+      - type: "click"
+        target:
+          role: "menuitem"
+          name: "Switch account"
         done:
           url: "**/login"
-      - type: type
-        target: { role: textbox, name: "Email" }
+      - type: "type"
+        target:
+          role: "textbox"
+          name: "Email"
         text: "amani@mzee.app"
         delay: 45
-      - type: type
-        target: { role: textbox, name: "Password" }
+      - type: "type"
+        target:
+          role: "textbox"
+          name: "Password"
         text: "christmas2026"
         delay: 45
-      - type: click
-        target: { selector: "main form button[type='submit']" }
+      - type: "click"
+        target:
+          selector: "main form button[type='submit']"
         done:
           url: "**/volunteer"
           timeout: 15000
-      - type: wait
+      - type: "wait"
         duration: 1500
-
-  - id: board
+    timing: "parallel"
+    audioDuration: 6079
+    videoDuration: 6983
+  - id: "board"
     narration: "Her board works like a marketplace. Tasks from seniors in Germany and Kenya, in Swahili, Kikuyu, Luo, Kamba, Somali, German, Turkish and more, ranked by language, interests and free time. Right now it is full of Christmas tasks: hanging Herbert's Christmas lights, baking biscuits, or helping at a care home party."
     intent: "show the task board, use a filter and the search"
-    timing: parallel
-    actions: 
-      - type: wait
+    actions:
+      - type: "wait"
         duration: 3000
-      - type: hover
-        target: { role: searchbox, name: "Search tasks" }
-      - type: wait
+      - type: "hover"
+        target:
+          role: "searchbox"
+          name: "Search tasks"
+      - type: "wait"
         duration: 3500
-      - type: click
-        target: { selector: "aside label:has-text('Christmas help') input" }
+      - type: "click"
+        target:
+          selector: "aside label:has-text('Christmas help') input"
         done:
           stable: 500
-      - type: wait
+      - type: "wait"
         duration: 6000
-      - type: click
-        target: { selector: "aside label:has-text('Christmas help') input" }
+      - type: "click"
+        target:
+          selector: "aside label:has-text('Christmas help') input"
         done:
           stable: 500
-      - type: wait
+      - type: "wait"
         duration: 1500
-
-  - id: claim
+    timing: "parallel"
+    audioDuration: 20912
+    videoDuration: 20913
+  - id: "claim"
     narration: "At the top is Grace, seventy nine, who lives alone near Nairobi. They have talked every Thursday for three weeks. Amani books this week's call with one tap."
     intent: "open Grace's task and book it"
-    timing: parallel
-    actions: 
-      - type: hover
-        target: { selector: "button:has-text('Weekly Swahili chat with Grace') >> nth=0" }
-      - type: wait
+    actions:
+      - type: "hover"
+        target:
+          selector: "button:has-text('Weekly Swahili chat with Grace') >> nth=0"
+      - type: "wait"
         duration: 3000
-      - type: click
-        target: { selector: "button:has-text('Weekly Swahili chat with Grace') >> nth=0" }
+      - type: "click"
+        target:
+          selector: "button:has-text('Weekly Swahili chat with Grace') >> nth=0"
         done:
           visible: "dialog[open]"
-      - type: wait
+      - type: "wait"
         duration: 4000
-      - type: click
-        target: { role: button, name: "I'll do it" }
+      - type: "click"
+        target:
+          role: "button"
+          name: "I'll do it"
         done:
           text:
             selector: "dialog[open]"
             has: "Booked"
-      - type: wait
+      - type: "wait"
         duration: 3000
-
-  - id: call
+    timing: "parallel"
+    audioDuration: 9378
+    videoDuration: 11798
+  - id: "call"
     narration: "The video call runs right inside Mzee, so no phone numbers are ever shared, and the start and end are logged automatically."
     intent: "go to my tasks, start the call, then end it"
-    timing: parallel
-    actions: 
-      - type: click
-        target: { role: button, name: "Go to My tasks" }
+    actions:
+      - type: "click"
+        target:
+          role: "button"
+          name: "Go to My tasks"
         done:
           url: "**/volunteer/tasks"
-      - type: wait
+      - type: "wait"
         duration: 1500
-      - type: click
-        target: { role: button, name: "Start call" }
+      - type: "click"
+        target:
+          role: "button"
+          name: "Start call"
         done:
           url: "**/volunteer/call/**"
           timeout: 15000
-      - type: wait
+      - type: "wait"
         duration: 9000
-      - type: click
-        target: { role: button, name: "End call" }
+      - type: "click"
+        target:
+          role: "button"
+          name: "End call"
         done:
           visible: "h1:has-text('Thank you')"
-      - type: wait
+      - type: "wait"
         duration: 3500
-      - type: click
-        target: { role: link, name: "Back to my tasks" }
+      - type: "click"
+        target:
+          role: "link"
+          name: "Back to my tasks"
         done:
           url: "**/volunteer/tasks"
-      - type: wait
+      - type: "wait"
         duration: 800
-
-  - id: confirm
+    timing: "parallel"
+    audioDuration: 6781
+    videoDuration: 17546
+  - id: "confirm"
     narration: "Back in Nairobi, Wanjiru confirms the call happened with a single tap. It was Amani's fourth weekly call with Grace, so she earns ten credits plus a forty credit continuity bonus."
     intent: "switch to Wanjiru and confirm Amani's call"
-    timing: parallel
-    actions: 
-      - type: click
-        target: { selector: "header button[aria-haspopup='menu']:visible" }
-      - type: wait
+    actions:
+      - type: "click"
+        target:
+          selector: "header button[aria-haspopup='menu']:visible"
+      - type: "wait"
         duration: 600
-      - type: click
-        target: { role: menuitem, name: "Switch account" }
+      - type: "click"
+        target:
+          role: "menuitem"
+          name: "Switch account"
         done:
           url: "**/login"
-      - type: type
-        target: { role: textbox, name: "Email" }
+      - type: "type"
+        target:
+          role: "textbox"
+          name: "Email"
         text: "wanjiru.kamau@mzee.app"
         delay: 40
-      - type: type
-        target: { role: textbox, name: "Password" }
+      - type: "type"
+        target:
+          role: "textbox"
+          name: "Password"
         text: "christmas2026"
         delay: 40
-      - type: click
-        target: { selector: "main form button[type='submit']" }
+      - type: "click"
+        target:
+          selector: "main form button[type='submit']"
         done:
           url: "**/coordinator"
           timeout: 15000
-      - type: wait
+      - type: "wait"
         duration: 2500
-      - type: hover
-        target: { selector: "main button:has-text('It happened') >> nth=0" }
-      - type: wait
+      - type: "hover"
+        target:
+          selector: "main button:has-text('It happened') >> nth=0"
+      - type: "wait"
         duration: 1500
-      - type: click
-        target: { selector: "main button:has-text('It happened') >> nth=0" }
+      - type: "click"
+        target:
+          selector: "main button:has-text('It happened') >> nth=0"
         done:
           text:
             selector: "main"
             has: "credits sent to Amani"
-      - type: wait
+      - type: "wait"
         duration: 4000
-
-  - id: wallet
+    timing: "parallel"
+    audioDuration: 11045
+    videoDuration: 14616
+  - id: "wallet"
     narration: "Amani's wallet now holds three hundred credits. That is exactly the price of a tablet."
     intent: "switch to Amani and open the wallet"
-    timing: parallel
-    actions: 
-      - type: click
-        target: { selector: "header button[aria-haspopup='menu']:visible" }
-      - type: wait
+    actions:
+      - type: "click"
+        target:
+          selector: "header button[aria-haspopup='menu']:visible"
+      - type: "wait"
         duration: 600
-      - type: click
-        target: { role: menuitem, name: "Switch account" }
+      - type: "click"
+        target:
+          role: "menuitem"
+          name: "Switch account"
         done:
           url: "**/login"
-      - type: type
-        target: { role: textbox, name: "Email" }
+      - type: "type"
+        target:
+          role: "textbox"
+          name: "Email"
         text: "amani@mzee.app"
         delay: 40
-      - type: type
-        target: { role: textbox, name: "Password" }
+      - type: "type"
+        target:
+          role: "textbox"
+          name: "Password"
         text: "christmas2026"
         delay: 40
-      - type: click
-        target: { selector: "main form button[type='submit']" }
+      - type: "click"
+        target:
+          selector: "main form button[type='submit']"
         done:
           url: "**/volunteer"
           timeout: 15000
-      - type: click
-        target: { role: link, name: "Wallet" }
+      - type: "click"
+        target:
+          role: "link"
+          name: "Wallet"
         done:
           url: "**/volunteer/wallet"
-      - type: wait
+      - type: "wait"
         duration: 5000
-
-  - id: redeem
+    timing: "parallel"
+    audioDuration: 5128
+    videoDuration: 11150
+  - id: "redeem"
     narration: "She redeems it in the reward shop. A tablet for her studies, paid for by IMC."
     intent: "open the shop and redeem the tablet"
-    timing: parallel
-    actions: 
-      - type: click
-        target: { role: link, name: "Spend in the shop" }
+    actions:
+      - type: "click"
+        target:
+          role: "link"
+          name: "Spend in the shop"
         done:
           url: "**/volunteer/shop"
-      - type: wait
+      - type: "wait"
         duration: 1500
-      - type: scroll
-        target: { selector: "li:has(h2:text-is('Tablet'))" }
-      - type: wait
+      - type: "scroll"
+        target:
+          selector: "li:has(h2:text-is('Tablet'))"
+      - type: "wait"
         duration: 1200
-      - type: click
-        target: { selector: "li:has(h2:text-is('Tablet')) button:has-text('Redeem')" }
+      - type: "click"
+        target:
+          selector: "li:has(h2:text-is('Tablet')) button:has-text('Redeem')"
         done:
           visible: "dialog[open]"
-      - type: wait
+      - type: "wait"
         duration: 2000
-      - type: click
-        target: { selector: "dialog[open] button:has-text('Redeem for')" }
+      - type: "click"
+        target:
+          selector: "dialog[open] button:has-text('Redeem for')"
         done:
           text:
             selector: "dialog[open]"
             has: "on its way"
-      - type: wait
+      - type: "wait"
         duration: 3500
-
-  - id: sponsor
+    timing: "parallel"
+    audioDuration: 5060
+    videoDuration: 10219
+  - id: "sponsor"
     narration: "And this is what IMC sees. Credits funded, hours of company, seniors reached, and every learning tool redeemed, updating live. Amani's tablet is already in the feed."
     intent: "switch to IMC and show the sponsor dashboard"
-    timing: parallel
-    actions: 
-      - type: click
-        target: { selector: "dialog[open] button:has-text('Done')" }
+    actions:
+      - type: "click"
+        target:
+          selector: "dialog[open] button:has-text('Done')"
         done:
           hidden: "dialog[open]"
-      - type: click
-        target: { selector: "header button[aria-haspopup='menu']:visible" }
-      - type: wait
+      - type: "click"
+        target:
+          selector: "header button[aria-haspopup='menu']:visible"
+      - type: "wait"
         duration: 600
-      - type: click
-        target: { role: menuitem, name: "Switch account" }
+      - type: "click"
+        target:
+          role: "menuitem"
+          name: "Switch account"
         done:
           url: "**/login"
-      - type: type
-        target: { role: textbox, name: "Email" }
+      - type: "type"
+        target:
+          role: "textbox"
+          name: "Email"
         text: "imc@mzee.app"
         delay: 40
-      - type: type
-        target: { role: textbox, name: "Password" }
+      - type: "type"
+        target:
+          role: "textbox"
+          name: "Password"
         text: "christmas2026"
         delay: 40
-      - type: click
-        target: { selector: "main form button[type='submit']" }
+      - type: "click"
+        target:
+          selector: "main form button[type='submit']"
         done:
           url: "**/sponsor"
           timeout: 15000
-      - type: wait
+      - type: "wait"
         duration: 4000
-      - type: scroll
-        target: { role: heading, name: "Hours of company per week" }
-      - type: wait
+      - type: "scroll"
+        target:
+          role: "heading"
+          name: "Hours of company per week"
+      - type: "wait"
         duration: 3500
-      - type: scroll
-        target: { role: heading, name: "Recent impact" }
-      - type: wait
+      - type: "scroll"
+        target:
+          role: "heading"
+          name: "Recent impact"
+      - type: "wait"
         duration: 4500
-
-  - id: report
+    timing: "parallel"
+    audioDuration: 10445
+    videoDuration: 17882
+  - id: "report"
     narration: "Sponsors also get an impact report, ready to share with their team."
     intent: "open the reports page"
-    timing: parallel
-    actions: 
-      - type: click
-        target: { role: link, name: "Reports" }
+    actions:
+      - type: "click"
+        target:
+          role: "link"
+          name: "Reports"
         done:
           url: "**/sponsor/reports"
-      - type: wait
+      - type: "wait"
         duration: 3000
-      - type: scroll
-        target: { role: heading, name: "Hours by activity" }
-      - type: wait
+      - type: "scroll"
+        target:
+          role: "heading"
+          name: "Hours by activity"
+      - type: "wait"
         duration: 2500
-
-  - id: outro
+    timing: "parallel"
+    audioDuration: 4124
+    videoDuration: 6201
+  - id: "outro"
     narration: "This Christmas, nobody should be alone. One budget. Two people helped. Gen Z, meet Mzee."
     intent: "end on the landing page hero"
-    timing: parallel
-    actions: 
-      - type: click
-        target: { selector: "aside a[href='/']:visible" }
+    actions:
+      - type: "click"
+        target:
+          selector: "aside a[href='/']:visible"
         done:
           url: "http://localhost:3000/"
-      - type: wait
+      - type: "wait"
         duration: 6000
+    timing: "parallel"
+    audioDuration: 6314
+    videoDuration: 6665
