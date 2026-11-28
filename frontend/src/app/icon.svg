@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="6 6 52 52" fill="none">
+  <defs>
+    <linearGradient id="mz-a" x1="10" y1="12" x2="34" y2="50" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#C084FC"/>
+      <stop offset="1" stop-color="#6D28D9"/>
+    </linearGradient>
+    <linearGradient id="mz-b" x1="30" y1="12" x2="56" y2="50" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#4F46E5"/>
+      <stop offset="1" stop-color="#1E1B4B"/>
+    </linearGradient>
+    <clipPath id="mz-clip"><circle cx="40" cy="30" r="16"/></clipPath>
+    <clipPath id="mz-clip-l"><circle cx="24" cy="30" r="16"/></clipPath>
+  </defs>
+  <!-- elder bubble (right) -->
+  <circle cx="40" cy="30" r="16" fill="url(#mz-b)"/>
+  <path d="M46.8 44.5Q51 49 56.5 50.5Q53 45 53.9 38Z" fill="url(#mz-b)"/>
+  <!-- young bubble (left) -->
+  <circle cx="24" cy="30" r="16" fill="url(#mz-a)"/>
+  <path d="M17.2 44.5Q13 49 7.5 50.5Q11 45 10.1 38Z" fill="url(#mz-a)"/>
+  <!-- shared space -->
+  <circle cx="24" cy="30" r="16" fill="#7C3AED" clip-path="url(#mz-clip)"/>
+  <!-- interlock edges -->
+  <circle cx="40" cy="30" r="16" stroke="#FFFFFF" stroke-opacity="0.9" stroke-width="1.2" clip-path="url(#mz-clip-l)"/>
+  <!-- heart -->
+  <path d="M32 38.2C27.1 35 25.9 32.4 25.9 30.4C25.9 28.4 27.4 26.9 29.2 26.9C30.4 26.9 31.4 27.6 32 28.6C32.6 27.6 33.6 26.9 34.8 26.9C36.6 26.9 38.1 28.4 38.1 30.4C38.1 32.4 36.9 35 32 38.2Z" fill="#FFFFFF"/>
+</svg>
