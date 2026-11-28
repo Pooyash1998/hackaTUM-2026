@@ -26,9 +26,10 @@ app:
       if:
         visible: "header button[aria-haspopup='menu']:visible"
 tts:
-  provider: "macos"
-  voice: "Samantha"
-  speed: 1
+  provider: elevenlabs
+  voice: EXAVITQu4vr4xnSDxMaL # Sarah: mature, reassuring, confident
+  model: eleven_v4
+  speed: 1.08
 recording:
   outputDir: "."
   fps: 30
@@ -38,13 +39,13 @@ segments:
     intent: "show the landing page hero"
     actions:
       - type: "wait"
-        duration: 2500
+        duration: 2100
       - type: "hover"
         target:
           role: "link"
           name: "I run a care home"
       - type: "wait"
-        duration: 14000
+        duration: 11900
     timing: "parallel"
     audioDuration: 21050
     videoDuration: 21051
@@ -57,13 +58,13 @@ segments:
           role: "heading"
           name: "Company in three steps."
       - type: "wait"
-        duration: 5000
+        duration: 4200
       - type: "scroll"
         target:
           role: "heading"
           name: "One platform, three sides."
       - type: "wait"
-        duration: 5000
+        duration: 4200
     timing: "parallel"
     audioDuration: 12165
     videoDuration: 12167
@@ -77,7 +78,7 @@ segments:
         done:
           url: "**/login"
       - type: "wait"
-        duration: 1000
+        duration: 800
       - type: "type"
         target:
           role: "textbox"
@@ -104,12 +105,12 @@ segments:
     intent: "show the coordinator overview with approvals and calls to confirm"
     actions:
       - type: "wait"
-        duration: 3000
+        duration: 2600
       - type: "hover"
         target:
           selector: "main button:has-text('Approve') >> nth=0"
       - type: "wait"
-        duration: 4000
+        duration: 3400
     timing: "parallel"
     audioDuration: 7205
     videoDuration: 7441
@@ -124,7 +125,7 @@ segments:
         done:
           url: "**/coordinator/requests"
       - type: "wait"
-        duration: 1200
+        duration: 1000
       - type: "click"
         target:
           role: "button"
@@ -155,7 +156,7 @@ segments:
           networkIdle: true
           stable: 600
       - type: "wait"
-        duration: 4500
+        duration: 3800
     timing: "parallel"
     audioDuration: 11735
     videoDuration: 12781
@@ -193,7 +194,7 @@ segments:
           url: "**/volunteer"
           timeout: 15000
       - type: "wait"
-        duration: 1500
+        duration: 1300
     timing: "parallel"
     audioDuration: 6079
     videoDuration: 6983
@@ -202,27 +203,27 @@ segments:
     intent: "show the task board, use a filter and the search"
     actions:
       - type: "wait"
-        duration: 3000
+        duration: 2600
       - type: "hover"
         target:
           role: "searchbox"
           name: "Search tasks"
       - type: "wait"
-        duration: 3500
+        duration: 3000
       - type: "click"
         target:
           selector: "aside label:has-text('Christmas help') input"
         done:
           stable: 500
       - type: "wait"
-        duration: 6000
+        duration: 5100
       - type: "click"
         target:
           selector: "aside label:has-text('Christmas help') input"
         done:
           stable: 500
       - type: "wait"
-        duration: 1500
+        duration: 1300
     timing: "parallel"
     audioDuration: 20912
     videoDuration: 20913
@@ -234,14 +235,14 @@ segments:
         target:
           selector: "button:has-text('Weekly Swahili chat with Grace') >> nth=0"
       - type: "wait"
-        duration: 3000
+        duration: 2600
       - type: "click"
         target:
           selector: "button:has-text('Weekly Swahili chat with Grace') >> nth=0"
         done:
           visible: "dialog[open]"
       - type: "wait"
-        duration: 4000
+        duration: 3400
       - type: "click"
         target:
           role: "button"
@@ -251,7 +252,7 @@ segments:
             selector: "dialog[open]"
             has: "Booked"
       - type: "wait"
-        duration: 3000
+        duration: 2600
     timing: "parallel"
     audioDuration: 9378
     videoDuration: 11798
@@ -266,7 +267,7 @@ segments:
         done:
           url: "**/volunteer/tasks"
       - type: "wait"
-        duration: 1500
+        duration: 1300
       - type: "click"
         target:
           role: "button"
@@ -275,7 +276,7 @@ segments:
           url: "**/volunteer/call/**"
           timeout: 15000
       - type: "wait"
-        duration: 9000
+        duration: 7600
       - type: "click"
         target:
           role: "button"
@@ -283,7 +284,7 @@ segments:
         done:
           visible: "h1:has-text('Thank you')"
       - type: "wait"
-        duration: 3500
+        duration: 3000
       - type: "click"
         target:
           role: "link"
@@ -329,12 +330,12 @@ segments:
           url: "**/coordinator"
           timeout: 15000
       - type: "wait"
-        duration: 2500
+        duration: 2100
       - type: "hover"
         target:
           selector: "main button:has-text('It happened') >> nth=0"
       - type: "wait"
-        duration: 1500
+        duration: 1300
       - type: "click"
         target:
           selector: "main button:has-text('It happened') >> nth=0"
@@ -343,7 +344,7 @@ segments:
             selector: "main"
             has: "credits sent to Amani"
       - type: "wait"
-        duration: 4000
+        duration: 3400
     timing: "parallel"
     audioDuration: 11045
     videoDuration: 14616
@@ -387,7 +388,7 @@ segments:
         done:
           url: "**/volunteer/wallet"
       - type: "wait"
-        duration: 5000
+        duration: 4200
     timing: "parallel"
     audioDuration: 5128
     videoDuration: 11150
@@ -402,19 +403,19 @@ segments:
         done:
           url: "**/volunteer/shop"
       - type: "wait"
-        duration: 1500
+        duration: 1300
       - type: "scroll"
         target:
           selector: "li:has(h2:text-is('Tablet'))"
       - type: "wait"
-        duration: 1200
+        duration: 1000
       - type: "click"
         target:
           selector: "li:has(h2:text-is('Tablet')) button:has-text('Redeem')"
         done:
           visible: "dialog[open]"
       - type: "wait"
-        duration: 2000
+        duration: 1700
       - type: "click"
         target:
           selector: "dialog[open] button:has-text('Redeem for')"
@@ -423,7 +424,7 @@ segments:
             selector: "dialog[open]"
             has: "on its way"
       - type: "wait"
-        duration: 3500
+        duration: 3000
     timing: "parallel"
     audioDuration: 5060
     videoDuration: 10219
@@ -466,19 +467,19 @@ segments:
           url: "**/sponsor"
           timeout: 15000
       - type: "wait"
-        duration: 4000
+        duration: 3400
       - type: "scroll"
         target:
           role: "heading"
           name: "Hours of company per week"
       - type: "wait"
-        duration: 3500
+        duration: 3000
       - type: "scroll"
         target:
           role: "heading"
           name: "Recent impact"
       - type: "wait"
-        duration: 4500
+        duration: 3800
     timing: "parallel"
     audioDuration: 10445
     videoDuration: 17882
@@ -493,13 +494,13 @@ segments:
         done:
           url: "**/sponsor/reports"
       - type: "wait"
-        duration: 3000
+        duration: 2600
       - type: "scroll"
         target:
           role: "heading"
           name: "Hours by activity"
       - type: "wait"
-        duration: 2500
+        duration: 2100
     timing: "parallel"
     audioDuration: 4124
     videoDuration: 6201
@@ -513,7 +514,7 @@ segments:
         done:
           url: "http://localhost:3000/"
       - type: "wait"
-        duration: 6000
+        duration: 5100
     timing: "parallel"
     audioDuration: 6314
     videoDuration: 6665
