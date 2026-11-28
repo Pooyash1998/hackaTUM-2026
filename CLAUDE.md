@@ -69,17 +69,17 @@ npm run dev                   # http://localhost:3000
 - `GET/POST /volunteers`, `GET /volunteers/{id}`
 - `GET /coordinators`, `GET /coordinators/{id}`, `GET /coordinators/{id}/sessions` (awaiting confirmation, `?status=all` for every session)
 - `GET /sponsors`
-- `POST /requests` -> runs matching, creates up to N `offered` matches, returns `{request, matches}`
+- `POST /requests` (a task: `category, title, description, starts_at, duration_minutes, mode`, ...) -> puts it on the board, offers it to the top N volunteers, returns `{request, matches}`
 - `GET /requests` (`?coordinator_id=&senior_id=&status=`), `GET /requests/{id}` -> `{request, matches}`
 - `GET /volunteers/{id}/matches` -> flat inbox rows with senior details embedded (`?status=all` for history)
 - `GET /matches/{id}`, `POST /matches/{id}/accept`, `POST /matches/{id}/decline`
-- `POST /sessions` `{match_id}` (from an accepted match) -> session with `jitsi_url`
+- `POST /sessions` `{match_id}` (from an accepted match) -> session with `jitsi_url` (null for in-person check-ins)
 - `GET /sessions/{id}`, `POST /sessions/{id}/end`
-- `POST /sessions/{id}/confirm` `{rating: "up" | "down", coordinator_id?}` -> writes ledger rows on "up"
+- `POST /sessions/{id}/confirm` `{rating: "up" | "down", coordinator_id?}` -> writes ledger rows on "up" (the task's credits, plus continuity bonus)
 - `GET /volunteers/{id}/wallet` -> balance + ledger rows
 - `GET /rewards`, `POST /redemptions` `{volunteer_id, reward_id}`, `GET /volunteers/{id}/redemptions`
 - `GET /sponsors/{id}/dashboard` -> credits funded, hours of company, seniors reached, rewards redeemed
-- Task board (spec in `docs/TASK_BOARD.md`): `GET /categories`, `GET /volunteers/{id}/board?category=`, `POST /requests/{id}/claim`, `GET /volunteers/{id}/tasks`, `GET /coordinators/{id}/approvals`, `POST /matches/{id}/approve`, `POST /matches/{id}/reject`
+- Task board (spec in `docs/TASK_BOARD.md`): `GET /categories`, `GET /volunteers/{id}/board?category=` -> `{categories, tasks}`, `POST /requests/{id}/claim` `{volunteer_id}` (remote -> accepted, in person -> pending_approval), `GET /volunteers/{id}/tasks`, `GET /coordinators/{id}/approvals`, `POST /matches/{id}/approve`, `POST /matches/{id}/reject` (reopens the task)
 
 ## Design
 
