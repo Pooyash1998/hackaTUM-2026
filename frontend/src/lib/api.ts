@@ -80,6 +80,99 @@ export type Reward = {
 
 export type Redemption = { id: number; reward_id: number; credits_spent: number; status: string };
 
+export type SessionStatus = "live" | "ended" | "confirmed" | "flagged";
+
+export type Coordinator = {
+  id: number;
+  name: string;
+  organisation: string;
+  country: string;
+  visit_radius_km: number;
+};
+
+export type Senior = {
+  id: number;
+  first_name: string;
+  age: number | null;
+  country: string;
+  city: string;
+  languages: string[];
+  interests: string[];
+  accessibility_needs: string[];
+  availability: TimeWindow[];
+  coordinator_id: number;
+  consent_recorded: boolean;
+};
+
+export type SeniorCreate = Omit<Senior, "id" | "age" | "city" | "availability"> & {
+  age?: number | null;
+  city?: string;
+  availability?: TimeWindow[];
+};
+
+export type SessionRow = {
+  id: number;
+  match_id: number;
+  request_id: number;
+  type: "call" | "visit" | "event";
+  volunteer_id: number;
+  volunteer_name: string;
+  senior_id: number;
+  senior_first_name: string;
+  coordinator_id: number;
+  jitsi_url: string | null;
+  status: SessionStatus;
+  started_at: string;
+  ended_at: string | null;
+  duration_seconds: number | null;
+  rating: "up" | "down" | null;
+  credits_awarded: number;
+};
+
+export type ConfirmResult = {
+  session: SessionRow;
+  credits_awarded: number;
+  bonus_awarded: boolean;
+  capped: boolean;
+  balance: number;
+};
+
+export type RequestCreate = {
+  senior_id: number;
+  type: "call" | "visit";
+  language: string;
+  time_window: TimeWindow;
+  note: string;
+};
+
+export type RequestedMatch = MatchOffer & { volunteer_name: string };
+
+export type RequestResult = {
+  request: {
+    id: number;
+    senior_id: number;
+    senior_first_name: string;
+    status: "open" | "matched" | "done" | "unmatched";
+    time_label: string;
+  };
+  matches: RequestedMatch[];
+};
+
+export type Dashboard = {
+  sponsor_id: number;
+  name: string;
+  budget_credits: number;
+  credits_funded: number;
+  credits_remaining: number;
+  credits_redeemed: number;
+  hours_of_company: number;
+  sessions_confirmed: number;
+  seniors_reached: number;
+  volunteers_supported: number;
+  rewards_redeemed: number;
+  rewards_by_type: { reward_id: number; name: string; icon: string; count: number }[];
+};
+
 export class ApiError extends Error {
   constructor(
     public status: number,
@@ -150,4 +243,13 @@ export const api = {
   rewards: () => http<Reward[]>("/rewards"),
   redeem: (volunteerId: number, rewardId: number) =>
     post<Redemption>("/redemptions", { volunteer_id: volunteerId, reward_id: rewardId }),
+  coordinator: (id: number) => http<Coordinator>(`/coordinators/${id}`),
+  pendingSessions: (coordinatorId: number) =>
+    http<SessionRow[]>(`/coordinators/${coordinatorId}/sessions`),
+  confirmSession: (id: number, rating: "up" | "down", coordinatorId?: number) =>
+    post<ConfirmResult>(`/sessions/${id}/confirm`, { rating, coordinator_id: coordinatorId }),
+  seniors: (coordinatorId: number) => http<Senior[]>(`/seniors?coordinator_id=${coordinatorId}`),
+  addSenior: (body: SeniorCreate) => post<Senior>("/seniors", body),
+  postRequest: (body: RequestCreate) => post<RequestResult>("/requests", body),
+  dashboard: (sponsorId: number) => http<Dashboard>(`/sponsors/${sponsorId}/dashboard`),
 };
