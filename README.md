@@ -11,7 +11,7 @@ Built at hackaTUM 2026 for the IMC "Tech for Good" challenge.
 | Part | Tech |
 | --- | --- |
 | Backend | Python 3.13, FastAPI, SQLModel, SQLite, pytest, managed with [uv](https://docs.astral.sh/uv/) |
-| Frontend | Next.js 16 (App Router), React, TypeScript, Tailwind v4, white minimal UI |
+| Frontend | Next.js 16 (App Router), React, TypeScript, Tailwind v4, violet design system |
 | Calls | Jitsi Meet, embedded via iframe |
 
 ## Run it locally

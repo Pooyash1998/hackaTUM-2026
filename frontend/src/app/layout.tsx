@@ -1,9 +1,10 @@
 import type { Metadata, Viewport } from "next";
-import { Geist } from "next/font/google";
+import { Figtree, Outfit } from "next/font/google";
 import "./globals.css";
 import "@/styles/glass.css";
 
-const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
+const body = Figtree({ variable: "--font-body", subsets: ["latin"] });
+const heading = Outfit({ variable: "--font-heading", subsets: ["latin"] });
 
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "https://mzee-imc.vercel.app"),
@@ -12,6 +13,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
+  themeColor: "#7b2ff7",
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
@@ -19,7 +21,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${geistSans.variable} antialiased`}>
+    <html lang="en" className={`${body.variable} ${heading.variable} antialiased`}>
       <body className="font-sans">{children}</body>
     </html>
   );

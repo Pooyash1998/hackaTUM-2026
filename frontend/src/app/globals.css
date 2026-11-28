@@ -3,10 +3,23 @@
 @theme inline {
   --color-ink: var(--ink);
   --color-ink-muted: var(--ink-muted);
+  --color-heading: var(--heading);
   --color-line: var(--surface-border);
   --color-subtle: var(--bg-subtle);
-  --font-sans: var(--font-geist-sans), -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
-  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+  --color-canvas: var(--bg);
+  --color-brand: var(--brand);
+  --color-brand-dark: var(--brand-dark);
+  --color-brand-50: var(--brand-50);
+  --color-brand-100: var(--brand-100);
+  --color-brand-200: var(--brand-200);
+  --color-success: var(--success);
+  --color-success-bg: var(--success-bg);
+  --color-danger: var(--danger);
+  --color-danger-bg: var(--danger-bg);
+  --color-cat-bg: var(--cat-bg);
+  --color-cat-fg: var(--cat-fg);
+  --font-sans: var(--font-body), system-ui, sans-serif;
+  --font-display: var(--font-heading), var(--font-body), system-ui, sans-serif;
   --radius-glass: var(--glass-radius);
   --radius-control: var(--control-radius);
 }
@@ -16,16 +29,22 @@ body {
   color: var(--ink);
   background: var(--bg);
   -webkit-tap-highlight-color: transparent;
-  letter-spacing: -0.011em;
 }
 
 h1,
 h2,
 h3 {
-  letter-spacing: -0.025em;
+  font-family: var(--font-heading), var(--font-body), system-ui, sans-serif;
+  color: var(--heading);
+  letter-spacing: -0.02em;
+  font-weight: 600;
 }
 
 :focus-visible {
-  outline: 2px solid var(--focus-ring);
+  outline: 3px solid var(--brand-200);
   outline-offset: 2px;
+}
+
+::selection {
+  background: var(--brand-200);
 }

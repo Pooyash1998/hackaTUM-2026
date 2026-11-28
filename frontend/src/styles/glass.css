@@ -1,155 +1,288 @@
-/* Mzee UI tokens: white, minimal (21st.dev / shadcn style). Class names kept from the glass era. */
+/* Mzee design tokens. Bold violet brand, lavender canvas, pastel category colors (Zenjob-inspired).
+   Class names (.glass, .surface) are kept from earlier iterations so feature code stays stable. */
 :root {
-  --glass-radius: 14px; /* cards, sheets */
-  --control-radius: 10px; /* buttons, inputs */
-  --glass-fill: #ffffff;
-  --glass-fill-strong: #f5f5f5; /* hover */
-  --glass-border: #e5e5e5;
-  --glass-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
-  --glass-tint-primary: #0a0a0a;
-  --glass-tint-primary-hover: #262626;
-  --glass-tint-primary-text: #ffffff;
-  --glass-tint-success: #15803d;
-  --glass-tint-danger: #dc2626;
-  --glass-text: #0a0a0a;
+  color-scheme: light;
 
-  --ink: #0a0a0a;
-  --ink-muted: #666666;
-  --bg: #ffffff;
-  --bg-subtle: #fafafa;
+  /* brand */
+  --brand: #7b2ff7;
+  --brand-hover: #6a1fe6;
+  --brand-dark: #3a1690;
+  --brand-50: #f4efff;
+  --brand-100: #e9e0ff;
+  --brand-200: #d4c3ff;
+
+  /* text */
+  --ink: #1c1532;
+  --ink-muted: #5f5876;
+  --heading: #2a1a6e;
+
+  /* canvas and cards */
+  --bg: #f7f5ff;
+  --bg-subtle: #efebfd;
   --surface: #ffffff;
-  --surface-border: #ebebeb;
-  --focus-ring: #0a0a0a;
-  --bar-fill: rgba(255, 255, 255, 0.85);
+  --surface-border: #e6e1f7;
+  --card-strong-border: #1c1532;
+
+  /* state */
+  --success: #138a4a;
+  --success-bg: #dcf7e6;
+  --danger: #c0143c;
+  --danger-bg: #ffe3ea;
+  --warning-bg: #fff4c2;
+
+  /* shape */
+  --glass-radius: 20px;
+  --control-radius: 999px;
+  --focus-ring: #7b2ff7;
+  --shadow-card: 0 1px 0 rgba(28, 21, 50, 0.04), 0 10px 30px -16px rgba(76, 29, 149, 0.28);
+  --shadow-pop: 0 20px 50px -20px rgba(58, 22, 144, 0.45);
+
+  /* legacy aliases used by feature code */
+  --glass-tint-primary: var(--brand);
+  --glass-tint-success: var(--success);
+  --glass-tint-danger: var(--danger);
+  --glass-border: var(--surface-border);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --glass-fill: #0a0a0a;
-    --glass-fill-strong: #1a1a1a;
-    --glass-border: #262626;
-    --glass-shadow: none;
-    --glass-tint-primary: #fafafa;
-    --glass-tint-primary-hover: #e5e5e5;
-    --glass-tint-primary-text: #0a0a0a;
-    --glass-tint-success: #16a34a;
-    --glass-text: #fafafa;
-
-    --ink: #fafafa;
-    --ink-muted: #a1a1a1;
-    --bg: #000000;
-    --bg-subtle: #0a0a0a;
-    --surface: #0a0a0a;
-    --surface-border: #1f1f1f;
-    --focus-ring: #fafafa;
-    --bar-fill: rgba(0, 0, 0, 0.8);
-  }
+/* category colors: set data-cat="<key>" on an element, then use var(--cat-bg) / var(--cat-fg) */
+[data-cat] {
+  --cat-bg: var(--brand-50);
+  --cat-fg: var(--brand-dark);
+}
+[data-cat="chat"] {
+  --cat-bg: #ece4ff;
+  --cat-fg: #5b21d6;
+}
+[data-cat="reading"] {
+  --cat-bg: #fff1b8;
+  --cat-fg: #745300;
+}
+[data-cat="tech"] {
+  --cat-bg: #dceaff;
+  --cat-fg: #1d4ed8;
+}
+[data-cat="letters"] {
+  --cat-bg: #ffe6d5;
+  --cat-fg: #9a3d07;
+}
+[data-cat="visit"] {
+  --cat-bg: #ffdfeb;
+  --cat-fg: #a8204f;
+}
+[data-cat="walk"] {
+  --cat-bg: #d8f6e1;
+  --cat-fg: #176b35;
+}
+[data-cat="errands"] {
+  --cat-bg: #ffe9c7;
+  --cat-fg: #8a4b00;
+}
+[data-cat="household"] {
+  --cat-bg: #d3f3ee;
+  --cat-fg: #0f6158;
+}
+[data-cat="appointment"] {
+  --cat-bg: #dff1fd;
+  --cat-fg: #075985;
+}
+[data-cat="christmas"] {
+  --cat-bg: #ffe0e0;
+  --cat-fg: #b0171f;
+}
+[data-cat="evening"] {
+  --cat-bg: #e2e0ff;
+  --cat-fg: #3730a3;
+}
+[data-cat="event"] {
+  --cat-bg: #eef8c6;
+  --cat-fg: #4a6300;
 }
 
-/* base control/card: white, hairline border */
+/* ---------- base control ---------- */
 .glass {
   position: relative;
-  background: var(--glass-fill);
-  border: 1px solid var(--glass-border);
+  background: var(--surface);
+  border: 1.5px solid var(--surface-border);
   border-radius: var(--glass-radius);
-  box-shadow: var(--glass-shadow);
-  color: var(--glass-text);
-}
-
-/* fixed bars: the only translucent element, subtle blur */
-.glass-bar {
-  background: var(--bar-fill);
-  -webkit-backdrop-filter: blur(12px) saturate(160%);
-  backdrop-filter: blur(12px) saturate(160%);
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.06);
-}
-
-/* inside a group or bar: flat, no border */
-.glass--inner {
-  background: transparent;
-  border-color: transparent;
-  box-shadow: none;
-}
-.glass--inner[aria-current="page"] {
-  background: var(--glass-fill-strong);
   color: var(--ink);
 }
 
-.glass--prominent {
-  background: var(--glass-tint-primary);
-  border-color: var(--glass-tint-primary);
-  color: var(--glass-tint-primary-text);
-}
-.glass--success {
-  background: var(--glass-tint-success);
-  border-color: var(--glass-tint-success);
-  color: #fff;
-}
-.glass--danger {
-  background: var(--glass-tint-danger);
-  border-color: var(--glass-tint-danger);
-  color: #fff;
+/* fixed bars */
+.glass-bar {
+  background: rgba(255, 255, 255, 0.92);
+  -webkit-backdrop-filter: blur(14px) saturate(160%);
+  backdrop-filter: blur(14px) saturate(160%);
 }
 
+/* inside a group or bar: flat */
+.glass--inner {
+  background: transparent;
+  border-color: transparent;
+}
+.glass--inner[aria-current="page"] {
+  background: var(--brand-50);
+  color: var(--brand);
+}
+
+/* default button = outlined violet (Zenjob secondary) */
 .glass--interactive {
   cursor: pointer;
+  border-color: var(--brand);
+  color: var(--brand);
+  font-weight: 600;
   transition:
-    background 120ms ease,
-    border-color 120ms ease,
-    transform 120ms ease,
-    opacity 120ms ease;
+    background 140ms ease,
+    color 140ms ease,
+    border-color 140ms ease,
+    transform 140ms ease,
+    box-shadow 140ms ease;
 }
 .glass--interactive:hover {
-  background: var(--glass-fill-strong);
+  background: var(--brand-50);
+}
+.glass--inner.glass--interactive {
+  border-color: transparent;
+  color: var(--ink-muted);
+}
+.glass--inner.glass--interactive:hover {
+  background: var(--brand-50);
+  color: var(--brand);
+}
+
+.glass--prominent {
+  background: var(--brand);
+  border-color: var(--brand);
+  color: #fff;
+}
+.glass--prominent.glass--interactive {
+  color: #fff;
+  box-shadow: 0 8px 20px -10px rgba(123, 47, 247, 0.8);
 }
 .glass--prominent.glass--interactive:hover {
-  background: var(--glass-tint-primary-hover);
+  background: var(--brand-dark);
+  border-color: var(--brand-dark);
+}
+.glass--success,
+.glass--success.glass--interactive {
+  background: var(--success);
+  border-color: var(--success);
+  color: #fff;
+}
+.glass--danger,
+.glass--danger.glass--interactive {
+  background: var(--danger);
+  border-color: var(--danger);
+  color: #fff;
 }
 .glass--success.glass--interactive:hover,
 .glass--danger.glass--interactive:hover {
-  filter: brightness(0.92);
+  filter: brightness(0.9);
 }
 .glass--interactive:active {
-  transform: scale(0.98);
+  transform: scale(0.97);
 }
 .glass--interactive:disabled,
 .glass--interactive[aria-disabled="true"] {
-  opacity: 0.45;
+  background: var(--bg-subtle);
+  border-color: var(--bg-subtle);
+  color: var(--ink-muted);
+  box-shadow: none;
   cursor: not-allowed;
   transform: none;
 }
 .glass--interactive:focus-visible {
-  outline: 2px solid var(--focus-ring);
+  outline: 3px solid var(--brand-200);
   outline-offset: 2px;
 }
 
-/* content card */
+/* ---------- cards ---------- */
 .surface {
   background: var(--surface);
-  border: 1px solid var(--surface-border);
+  border: 1.5px solid var(--surface-border);
   border-radius: var(--glass-radius);
   color: var(--ink);
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+  box-shadow: var(--shadow-card);
+}
+/* job-card look: crisp dark outline */
+.surface--strong {
+  border-color: var(--card-strong-border);
+  box-shadow: none;
+}
+/* color-blocked brand panel */
+.panel-brand {
+  position: relative;
+  overflow: hidden;
+  background: var(--brand);
+  color: #fff;
+  border-radius: calc(var(--glass-radius) + 8px);
+  box-shadow: var(--shadow-pop);
+}
+.panel-brand::before,
+.panel-brand::after {
+  content: "";
+  position: absolute;
+  border-radius: 999px;
+  pointer-events: none;
+}
+.panel-brand::before {
+  width: 220px;
+  height: 220px;
+  right: -60px;
+  top: -80px;
+  border: 2px solid rgba(255, 255, 255, 0.18);
+}
+.panel-brand::after {
+  width: 140px;
+  height: 140px;
+  right: 30px;
+  bottom: -90px;
+  background: rgba(255, 255, 255, 0.08);
+}
+.panel-dark {
+  background: var(--brand-dark);
+}
+.panel-lavender {
+  background: var(--brand-100);
+  color: var(--heading);
+  box-shadow: none;
+}
+.panel-lavender::before {
+  border-color: rgba(123, 47, 247, 0.18);
+}
+.panel-lavender::after {
+  background: rgba(123, 47, 247, 0.07);
 }
 
-/* bottom sheet built on <dialog> */
+/* small "+" sparkle decoration */
+.deco-plus {
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  pointer-events: none;
+  background:
+    linear-gradient(currentColor, currentColor) center / 2px 100% no-repeat,
+    linear-gradient(currentColor, currentColor) center / 100% 2px no-repeat;
+  opacity: 0.55;
+}
+
+/* ---------- sheet (<dialog>) ---------- */
 .glass-sheet {
   position: fixed;
   margin: auto auto 0;
   width: min(100%, 36rem);
-  max-height: 88dvh;
+  max-height: 90dvh;
   padding: 0;
-  border-bottom-left-radius: 0;
-  border-bottom-right-radius: 0;
+  border: 0;
+  border-radius: 28px 28px 0 0;
   overflow: visible;
   background: var(--surface);
   color: var(--ink);
-  box-shadow: 0 -8px 40px rgba(0, 0, 0, 0.12);
+  box-shadow: 0 -20px 60px rgba(28, 21, 50, 0.25);
   transition:
-    transform 240ms cubic-bezier(0.2, 0.8, 0.2, 1),
-    opacity 180ms ease,
-    overlay 240ms allow-discrete,
-    display 240ms allow-discrete;
+    transform 280ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    opacity 200ms ease,
+    overlay 280ms allow-discrete,
+    display 280ms allow-discrete;
   transform: translateY(100%);
   opacity: 0;
 }
@@ -164,31 +297,27 @@
   }
 }
 .glass-sheet::backdrop {
-  background: rgba(0, 0, 0, 0.4);
+  background: rgba(42, 26, 110, 0.45);
 }
 @media (min-width: 768px) {
   .glass-sheet {
     margin: auto;
-    border-radius: var(--glass-radius);
-    box-shadow: 0 16px 60px rgba(0, 0, 0, 0.18);
+    border-radius: 28px;
   }
 }
 
-/* ---- accessibility fallbacks ---- */
+/* ---------- accessibility ---------- */
 @media (prefers-reduced-transparency: reduce) {
   .glass-bar {
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
-    background: var(--glass-fill);
+    background: #fff;
   }
 }
 @media (prefers-contrast: more) {
   :root {
-    --ink-muted: #3f3f3f;
-  }
-  .glass,
-  .surface {
-    border-color: currentColor;
+    --ink-muted: #3b3552;
+    --surface-border: #1c1532;
   }
 }
 @media (prefers-reduced-motion: reduce) {
