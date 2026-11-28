@@ -18,6 +18,13 @@ Built at hackaTUM 2026 for the IMC "Tech for Good" challenge.
 
 Prerequisites: [uv](https://docs.astral.sh/uv/getting-started/installation/) and Node.js 20+.
 
+One command for the whole stack:
+
+- macOS / Linux / Git Bash: `./dev.sh` (add `--seed` to reset demo data)
+- Windows: `dev` in cmd, or `.\dev.ps1` in PowerShell (add `-Seed`)
+
+Or by hand:
+
 ```bash
 # backend, http://localhost:8000 (API docs at /docs)
 cd backend
@@ -39,6 +46,10 @@ Tests: `cd backend && uv run pytest`. Reset demo data any time with `POST /admin
 - Never commit `.env`, `*.db`, `.venv` or `node_modules`.
 - Python deps via `uv add`, JS deps via `npm install`, commit the lockfiles.
 - Full rules for humans and Claude sessions: [CLAUDE.md](CLAUDE.md).
+
+## Deploy
+
+Free tier: frontend on Vercel, backend Docker image on Render. See [docs/DEPLOY.md](docs/DEPLOY.md).
 
 ## Docs
 

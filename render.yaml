@@ -1,0 +1,14 @@
+# Render Blueprint: backend API on the free plan. Frontend goes to Vercel (see docs/DEPLOY.md).
+services:
+  - type: web
+    name: mzee-api
+    runtime: docker
+    plan: free
+    region: frankfurt
+    rootDir: backend
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /health
+    autoDeploy: true
+    envVars:
+      - key: FRONTEND_ORIGIN
+        sync: false # set to the Vercel URL, e.g. https://mzee.vercel.app
