@@ -47,7 +47,13 @@ export function GlassButton({
 
   if (href) {
     return (
-      <Link href={href} className={classes} onClick={() => feedback()}>
+      <Link
+        href={href}
+        className={classes}
+        aria-current={rest["aria-current"]}
+        aria-label={rest["aria-label"]}
+        onClick={() => feedback()}
+      >
         {children}
       </Link>
     );
