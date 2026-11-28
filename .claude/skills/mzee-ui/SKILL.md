@@ -26,6 +26,10 @@ Reference: the Zenjob web design system (a youth job marketplace). Confident vio
 - `GlassBar`: full-width white bars (top, tabs). `GlassSheet`: rounded bottom sheet with violet scrim. `GlassGroup`: segmented control.
 - `Logo` / `LogoMark`: use in every top bar and on auth screens. `.deco-plus` class: small "+" sparkle, position absolutely inside brand panels.
 
+## Layout
+
+Real web app, not a phone column. Every role area uses `components/AppShell.tsx`: fixed white sidebar on desktop (logo, role pill, icon nav with badges, footer card), sticky top header with the account menu, content up to `max-w-7xl`. Mobile collapses to a top bar + bottom tabs. Marketplace pages (task board) = filter sidebar (w-72, sticky) + responsive card grid (1 / 2 / 3 columns) + sort + search, like TaskRabbit. Use the width: two-column dashboards, side previews, grids.
+
 ## Composition rules
 
 1. Every main screen opens with personality: a `GlassPanel variant="brand"` (or lavender) hero with a big number or greeting, an illustration-like line icon, and 1 to 3 `.deco-plus` sparkles.
