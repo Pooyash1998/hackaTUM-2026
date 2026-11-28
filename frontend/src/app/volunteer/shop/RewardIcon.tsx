@@ -13,16 +13,34 @@ const PATHS: Record<string, string[]> = {
   ],
 };
 
-export function RewardIcon({ icon }: { icon: string }) {
+// Pastel category per reward icon, for icon tiles (use with data-cat)
+export const REWARD_CAT: Record<string, string> = {
+  tablet: "tech",
+  laptop: "evening",
+  data: "appointment",
+  course: "reading",
+  supplies: "letters",
+};
+
+export function RewardIcon({
+  icon,
+  size = 28,
+  className,
+}: {
+  icon: string;
+  size?: number;
+  className?: string;
+}) {
   const paths = PATHS[icon] ?? ["M4 8h16v12H4z", "M2 8h20V5H2z", "M12 5v15"];
   return (
     <svg
       viewBox="0 0 24 24"
-      width="28"
-      height="28"
+      width={size}
+      height={size}
+      className={className}
       fill="none"
       stroke="currentColor"
-      strokeWidth="1.8"
+      strokeWidth="1.5"
       strokeLinecap="round"
       strokeLinejoin="round"
       aria-hidden

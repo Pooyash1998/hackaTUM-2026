@@ -1,5 +1,6 @@
 "use client";
 
+import { AccountMenu } from "@/components/AccountMenu";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
 import { AppShell, type NavItem } from "@/components/AppShell";
@@ -109,17 +110,7 @@ export function CoordinatorShell({ children }: { children: ReactNode }) {
       nav={nav}
       roleLabel="Coordinator"
       sidebarFooter={org ? <OrgCard org={org} seniors={seniors} /> : null}
-      account={
-        // TODO: replace with <AccountMenu /> from components/AccountMenu.tsx once it lands
-        <GlassButton
-          onClick={() => {
-            setIdentity(null);
-            router.push("/");
-          }}
-        >
-          Switch
-        </GlassButton>
-      }
+      account={<AccountMenu />}
     >
       {children}
     </AppShell>
