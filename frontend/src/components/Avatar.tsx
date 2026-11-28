@@ -3,17 +3,18 @@ import { lorelei, notionists } from "@dicebear/collection";
 import { LineIcon, type LineIconName } from "./LineIcon";
 import { cx } from "./glass/cx";
 
-export type AvatarSize = "xs" | "sm" | "md" | "lg" | "xl";
+export type AvatarSize = "xs" | "sm" | "md" | "lg" | "xl" | "2xl";
 export type AvatarRole = "volunteer" | "coordinator" | "sponsor";
 export type AvatarBadge = AvatarRole | "verified";
 
-const PX: Record<AvatarSize, number> = { xs: 24, sm: 32, md: 40, lg: 56, xl: 80 };
+const PX: Record<AvatarSize, number> = { xs: 24, sm: 32, md: 40, lg: 56, xl: 80, "2xl": 120 };
 const TEXT: Record<AvatarSize, string> = {
   xs: "text-[10px]",
   sm: "text-xs",
   md: "text-sm",
   lg: "text-lg",
   xl: "text-2xl",
+  "2xl": "text-4xl",
 };
 const BADGE: Record<AvatarSize, string> = {
   xs: "hidden",
@@ -21,6 +22,7 @@ const BADGE: Record<AvatarSize, string> = {
   md: "size-4 [&_svg]:size-2.5",
   lg: "size-5 [&_svg]:size-3",
   xl: "size-7 [&_svg]:size-4",
+  "2xl": "size-9 [&_svg]:size-5",
 };
 
 // pastel backgrounds from the brand and category palette (dicebear wants hex without #)
@@ -45,7 +47,12 @@ function illustrated(kind: "young" | "senior", seed: string) {
   try {
     uri =
       kind === "young"
-        ? createAvatar(notionists, { seed, backgroundColor: PASTELS }).toDataUri()
+        ? createAvatar(notionists, {
+            seed,
+            backgroundColor: PASTELS,
+            scale: 112,
+            translateY: 6,
+          }).toDataUri()
         : createAvatar(lorelei, {
             seed,
             backgroundColor: SENIOR_PASTELS,
