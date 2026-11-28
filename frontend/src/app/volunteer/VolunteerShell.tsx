@@ -1,5 +1,6 @@
 "use client";
 
+import { AccountMenu } from "@/components/AccountMenu";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
 import { AppShell, type NavItem } from "@/components/AppShell";
@@ -86,29 +87,6 @@ function WeeklyCredits({ wallet }: { wallet: Wallet | null }) {
   );
 }
 
-// TODO: replace with components/AccountMenu once it lands on main
-function Account() {
-  const me = useIdentity();
-  const router = useRouter();
-  if (!me) return null;
-  return (
-    <div className="flex items-center gap-3">
-      <span className="flex items-center gap-2">
-        <Face name={me.name} size="sm" />
-        <span className="hidden text-sm font-semibold sm:inline">{me.name}</span>
-      </span>
-      <GlassButton
-        onClick={() => {
-          setIdentity(null);
-          router.push("/");
-        }}
-      >
-        Switch
-      </GlassButton>
-    </div>
-  );
-}
-
 const icon = (name: LineIconName) => <LineIcon name={name} className="size-full" />;
 
 export function VolunteerFrame({ children }: { children: ReactNode }) {
@@ -129,7 +107,7 @@ export function VolunteerFrame({ children }: { children: ReactNode }) {
       nav={nav}
       roleLabel="Volunteer"
       bareOn={["/volunteer/call"]}
-      account={<Account />}
+      account={<AccountMenu />}
       sidebarFooter={<WeeklyCredits wallet={wallet} />}
     >
       <div className="flex flex-col gap-6">{children}</div>
