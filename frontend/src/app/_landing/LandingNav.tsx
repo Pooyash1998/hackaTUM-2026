@@ -47,7 +47,7 @@ export function LandingNav() {
               >
                 Log in
               </Link>
-              <GlassButton variant="prominent" href="/signup">
+              <GlassButton variant="prominent" href="/login">
                 Get started
               </GlassButton>
             </>
