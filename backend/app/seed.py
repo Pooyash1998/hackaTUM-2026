@@ -242,10 +242,16 @@ def plan_history(rng, now, seniors, volunteers):
         if events >= 10:
             break
 
-    # a few ended calls waiting for confirmation (not for Grace's coordinator)
-    waiting = [p for p in pairs if p[1].coordinator_id != grace.coordinator_id and p[2] == "chat"]
-    for v, s, _ in rng.sample(waiting, 4):
-        plan.append((v, s, "chat", now - timedelta(hours=rng.randint(2, 20)), None))
+    # ended sessions waiting for confirmation: 2 to 3 per coordinator, never Grace or Amani
+    by_coord = defaultdict(list)
+    for p in pairs:
+        by_coord[p[1].coordinator_id].append(p)
+    for cid in sorted(by_coord):
+        group = by_coord[cid]
+        for v, s, kind in rng.sample(
+            group, min(len(group), 3 if cid == grace.coordinator_id else 2)
+        ):
+            plan.append((v, s, kind, now - timedelta(hours=rng.randint(2, 30)), None))
 
     plan.sort(key=lambda p: p[3])
     return plan
@@ -381,10 +387,11 @@ def pending_approvals(rng, tasks_open, seniors, volunteers, first_id, now) -> li
     candidates = [t for t in tasks_open if t.mode == "in_person"]
     herbert = [t for t in candidates if t.title == "Help Herbert hang his Christmas lights"]
     rng.shuffle(candidates)
+    per_coord = defaultdict(int)
     for t in herbert + candidates:
-        if len(out) >= 9 or t.status != "open":
-            continue
         s = by_id[t.senior_id]
+        if t.status != "open" or s.first_name == "Grace" or per_coord[s.coordinator_id] >= 3:
+            continue
         helpers = [
             v
             for v in volunteers
@@ -407,6 +414,7 @@ def pending_approvals(rng, tasks_open, seniors, volunteers, first_id, now) -> li
             )
         )
         t.status = "claimed"
+        per_coord[s.coordinator_id] += 1
     return out
 
 
@@ -436,8 +444,10 @@ def seed(db: DB, now: datetime | None = None) -> dict:
         for i, (n, b, e) in enumerate(D.SPONSORS, start=1)
     ]
     rewards = [
-        Reward(id=i, name=n, description=d, icon=ic, credit_price=p, sponsor_id=1, stock=st)
-        for i, (n, d, ic, p, st) in enumerate(D.REWARDS, start=1)
+        Reward(
+            id=i, name=n, description=d, icon=ic, credit_price=p, sponsor_id=sp, region=rg, stock=st
+        )
+        for i, (n, d, ic, p, st, sp, rg) in enumerate(D.REWARDS, start=1)
     ]
 
     requests, matches, sessions, rows, redemptions = [], [], [], [], []
@@ -535,17 +545,19 @@ def seed(db: DB, now: datetime | None = None) -> dict:
     order.sort(key=lambda v: -balance[v.id])  # big savers first, so tablets and laptops appear
     for rank_no, v in enumerate(order):
         for chance in (0.5, 0.35):
-            if len(redemptions) >= 60 or (rank_no >= 3 and rng.random() > chance):
+            if len(redemptions) >= 90 or (rank_no >= 3 and rng.random() > chance):
                 break
             options = [
                 (r, w)
                 for r, w in zip(rewards, D.REWARD_WEIGHTS, strict=True)
-                if r.credit_price <= balance[v.id] and r.stock > 0
+                if r.credit_price <= balance[v.id]
+                and r.stock > 0
+                and r.region in ("Any", v.country)
             ]
             if not options:
                 break
             if rank_no < 3 or rng.random() < 0.5:
-                r = options[-1][0]  # saved up for the best thing they can afford
+                r = max(options, key=lambda o: o[0].credit_price)[0]  # best they can afford
             else:
                 r = rng.choices([o[0] for o in options], [o[1] for o in options])[0]
             lo = last_earn[v.id] + timedelta(hours=1)
