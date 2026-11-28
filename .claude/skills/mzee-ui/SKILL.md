@@ -1,30 +1,46 @@
 ---
 name: mzee-ui
-description: White, minimal design system for the Mzee web app (Next.js + Tailwind v4), in the style of 21st.dev / shadcn. Use for any frontend UI work in this repo, including new screens, components, buttons, bars, sheets, cards, chips, forms or styling changes, even when the request doesn't mention design.
+description: Mzee's bold violet design system (Zenjob-inspired) for the Next.js + Tailwind v4 frontend. Use for any frontend UI work in this repo, including new screens, components, buttons, bars, sheets, cards, chips, forms, login or styling changes, even when the request doesn't mention design.
 ---
 
-# Mzee UI: white and minimal
+# Mzee UI: bold, warm, violet
 
-Look: 21st.dev / shadcn / Vercel. White background, near-black text, hairline gray borders, almost no shadow, black primary buttons, Geist font, tight letter-spacing on headings. Color only for meaning (success green, danger red). Dark mode is the inverse (black background, white primary).
+Reference: the Zenjob web design system (a youth job marketplace). Confident violet brand, lavender canvas, white cards, pill buttons, pastel category tags, line icons, color-blocked hero panels with soft decorative circles and "+" sparkles, friendly geometric headings. It must feel like a real, funded product, never a plain wireframe.
 
-## Rules
+## Tokens (all in `frontend/src/styles/glass.css`, exposed as Tailwind colors in `globals.css`)
 
-1. **Use the shared primitives** in `frontend/src/components/glass/` (names kept from an earlier glass design): `GlassButton`, `GlassPill`, `GlassBar`, `GlassSheet`, `GlassGroup`, `GlassPanel`, `Surface`. Tokens live in `frontend/src/styles/glass.css`. Don't hand-roll buttons or cards in feature code; add a variant to the primitive instead.
-2. **Tokens, not hex.** Use `text-ink`, `text-ink-muted`, `border-line`, `bg-subtle`, `rounded-control` (10px, buttons/inputs), `rounded-glass` (14px, cards/sheets). No raw `#hex`, no `bg-blue-*` style colors in feature code. Green/red only for real state (credits earned, thumbs down, errors).
-3. **One primary (black) button per screen.** Everything else is the default white bordered button or a text link.
-4. **Hierarchy through type and spacing, not color.** Headings `text-2xl`/`text-3xl font-semibold tracking-tight`; labels `text-sm text-ink-muted`; numbers `tabular-nums`. Generous whitespace, `gap-3` to `gap-6`.
-5. **Cards** are `Surface`: white, 1px `border-line`, `rounded-glass`, `p-4`. Lists inside cards use `divide-y divide-line`. No heavy shadows, no gradients.
-6. **Chips** are `GlassPill` (rounded-full, small). Selected = black. Static tags use the small static pill or `Tag`.
-7. **Bars**: `GlassBar` is full-width, 56px, translucent white with a hairline border, the only blurred element. Top bar `placement="top"`, nav tabs `placement="tabs"` (bottom on mobile, under the top bar on desktop). Page content padding: `pt-20 pb-24 md:pt-32`.
-8. **Sheets**: `GlassSheet` (native dialog, bottom sheet on mobile, centered modal on desktop).
-9. **Icons**: simple 1.5px stroke line icons (inline SVG, lucide style), `size-4`/`size-5`, `text-ink-muted` unless active.
-10. **Accessible**: body text 4.5:1 (`text-ink-muted` #666 on white passes), 44px tap targets on mobile, visible focus ring (2px ink outline), respects reduced motion, reduced transparency and increased contrast (handled in `glass.css`).
-11. **Mobile-first**, max content width `max-w-xl` for app screens. Plain words, one main action per screen.
+- Brand: `bg-brand` (#7B2FF7), `bg-brand-dark` (#3A1690), `bg-brand-50/100/200` (lavender tints), `text-brand`
+- Text: `text-heading` (dark violet, headings), `text-ink` (body), `text-ink-muted`
+- Canvas `bg-canvas` (#F7F5FF, page), cards white, `border-line`, `bg-subtle`
+- State: `text-success bg-success-bg`, `text-danger bg-danger-bg`
+- Category colors: put `data-cat="<category key>"` on an element, then use `bg-cat-bg text-cat-fg` (12 pastel pairs: chat, reading, tech, letters, visit, walk, errands, household, appointment, christmas, evening, event)
+- Fonts: headings Outfit (`font-display`, h1 to h3 automatically), body Figtree (`font-sans`)
+- Radius: cards `rounded-glass` (20px), buttons and chips `rounded-full`
 
-## Review checklist
+## Primitives (`frontend/src/components/glass/`, plus `components/Logo.tsx`, `components/LineIcon.tsx`)
 
-- [ ] Only primitives and tokens, no raw hex or Tailwind palette colors except green/red for state
-- [ ] At most one black primary button on screen
-- [ ] Cards are `Surface` with hairline borders, no gradients or big shadows
-- [ ] Headings tight and semibold, secondary text `text-ink-muted`
-- [ ] Tap targets 44px, focus ring visible, works in dark mode
+- `GlassButton`: pill. Default = violet outline (secondary). `prominent` = solid violet (one per screen), `success`, `danger`. Sizes md/lg, `icon`, `block`, `href`.
+- `GlassPill`: chips. Static = lavender tag; clickable = outline, `selected` = solid violet.
+- `Surface`: white card with lavender border and soft violet shadow; `strong` = crisp dark outline (use for task/job cards).
+- `GlassPanel` variants: `brand` (violet color block, white text, decorative circles), `dark`, `lavender`, `default` (= Surface).
+- `GlassBar`: full-width white bars (top, tabs). `GlassSheet`: rounded bottom sheet with violet scrim. `GlassGroup`: segmented control.
+- `Logo` / `LogoMark`: use in every top bar and on auth screens. `.deco-plus` class: small "+" sparkle, position absolutely inside brand panels.
+
+## Composition rules
+
+1. Every main screen opens with personality: a `GlassPanel variant="brand"` (or lavender) hero with a big number or greeting, an illustration-like line icon, and 1 to 3 `.deco-plus` sparkles.
+2. Task cards follow the Zenjob job card: credits big and bold top-left (`text-3xl font-display font-semibold`), category tag top-right (`data-cat` pastel), title `text-lg font-semibold`, then icon rows (map pin place, calendar date + relative "in 2 days" in small caps muted, clock time + "AFTERNOON"), required-language outline chip.
+3. One solid violet button per screen. Secondary actions are violet outline pills or text links.
+4. People always have avatars (`Avatar` component, generated illustration or initials on a pastel circle). Never a bare name list.
+5. Use line icons (`LineIcon`, 1.5 stroke) in violet inside lavender circles for list items and empty states. Empty states get an icon, a friendly sentence and a button.
+6. Numbers: `tabular-nums`, credits always with a coin icon or "credits" label.
+7. Spacing generous: page `px-4 md:px-6`, sections `gap-6`, cards `p-4`/`p-5`.
+8. Accessible: white on brand passes AA; muted text only on white/canvas; 44px tap targets; focus ring is the lavender outline; respect reduced motion.
+
+## Checklist
+
+- [ ] Uses tokens and primitives, no raw hex in feature code
+- [ ] Screen has a hero or clear visual anchor, not just a list
+- [ ] Avatars on people, line icons on rows, pastel tags on categories
+- [ ] Exactly one solid violet button
+- [ ] Looks like a real product at 390px and 1280px

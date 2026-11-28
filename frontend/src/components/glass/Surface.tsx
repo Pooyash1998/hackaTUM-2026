@@ -1,7 +1,11 @@
 import type { HTMLAttributes } from "react";
 import { cx } from "./cx";
 
-// Solid content card (lists, text). Not glass.
-export function Surface({ className, ...rest }: HTMLAttributes<HTMLDivElement>) {
-  return <div className={cx("surface p-4", className)} {...rest} />;
+// Content card. strong = crisp dark outline (job-card look).
+export function Surface({
+  strong = false,
+  className,
+  ...rest
+}: HTMLAttributes<HTMLDivElement> & { strong?: boolean }) {
+  return <div className={cx("surface p-4", strong && "surface--strong", className)} {...rest} />;
 }

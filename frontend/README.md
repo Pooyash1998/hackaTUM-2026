@@ -1,6 +1,6 @@
 # Mzee frontend
 
-Next.js 16 (App Router) + TypeScript + Tailwind v4, white minimal UI (21st.dev style).
+Next.js 16 (App Router) + TypeScript + Tailwind v4, bold violet design system (see .claude/skills/mzee-ui).
 
 ```bash
 npm install

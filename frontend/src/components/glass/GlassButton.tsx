@@ -31,7 +31,7 @@ export function GlassButton({
 }: Props) {
   const inGroup = useInGlassGroup();
   const classes = cx(
-    "glass glass--interactive inline-flex items-center justify-center gap-2 rounded-control font-medium whitespace-nowrap select-none",
+    "glass glass--interactive inline-flex items-center justify-center gap-2 rounded-full whitespace-nowrap select-none",
     inGroup && variant === "glass" && "glass--inner",
     variant !== "glass" && `glass--${variant}`,
     icon
@@ -39,8 +39,8 @@ export function GlassButton({
         ? "h-12 w-12"
         : "h-11 w-11"
       : size === "lg"
-        ? "min-h-12 px-5 text-base"
-        : "min-h-11 px-4 text-sm",
+        ? "min-h-13 px-7 text-base"
+        : "min-h-11 px-5 text-[15px]",
     block && "w-full",
     className,
   );

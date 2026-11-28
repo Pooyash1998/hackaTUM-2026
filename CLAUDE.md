@@ -83,7 +83,7 @@ npm run dev                   # http://localhost:3000
 
 ## Design
 
-White, minimal, in the style of 21st.dev / shadcn. **Use the `mzee-ui` skill (`.claude/skills/mzee-ui/`) for every frontend change.** Short version: shared primitives in `frontend/src/components/glass/` (old names, new look), tokens from `frontend/src/styles/glass.css`, black primary button once per screen, hairline borders, no gradients, color only for state.
+Bold violet, Zenjob-inspired (lavender canvas, white cards, pill buttons, pastel category tags, color-blocked hero panels, line icons, avatars). It must look like a real product. **Use the `mzee-ui` skill (`.claude/skills/mzee-ui/`) for every frontend change.** Tokens in `frontend/src/styles/glass.css`, primitives in `frontend/src/components/glass/`, logo in `frontend/src/components/Logo.tsx`.
 
 ## Rules
 
