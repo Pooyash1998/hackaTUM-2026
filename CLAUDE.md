@@ -2,13 +2,13 @@
 
 Matching platform that connects young volunteers with lonely seniors for calls and visits in a shared language. Volunteers earn credits for confirmed sessions and redeem them for learning tools funded by sponsors (IMC). hackaTUM 2026 project, deadline Sunday 10:00.
 
-**Source of truth: `docs/PRD.md`.** Read it before starting any feature. If a request conflicts with the PRD, say so and ask before building.
+**Source of truth: `docs/PRD.md` and `docs/TASK_BOARD.md` (the volunteer task board, wins where they differ).** Read it before starting any feature. If a request conflicts with the PRD, say so and ask before building.
 
 ## The one thing that must work
 
 The core loop, end to end, with no bugs on stage:
 
-request (coordinator) -> match (volunteer offer) -> accept -> call -> confirm (coordinator) -> credits -> redeem reward -> sponsor dashboard updates
+task posted (coordinator) -> ranked on the volunteer's board with a reason -> claim (instant for remote, coordinator approval for in person) -> call or visit -> confirm (coordinator) -> credits -> redeem reward -> sponsor dashboard updates
 
 Build this loop first in its simplest form, then polish. Do not start features outside the MVP "In" list in the PRD.
 
@@ -79,6 +79,7 @@ npm run dev                   # http://localhost:3000
 - `GET /volunteers/{id}/wallet` -> balance + ledger rows
 - `GET /rewards`, `POST /redemptions` `{volunteer_id, reward_id}`, `GET /volunteers/{id}/redemptions`
 - `GET /sponsors/{id}/dashboard` -> credits funded, hours of company, seniors reached, rewards redeemed
+- Task board (spec in `docs/TASK_BOARD.md`): `GET /categories`, `GET /volunteers/{id}/board?category=`, `POST /requests/{id}/claim`, `GET /volunteers/{id}/tasks`, `GET /coordinators/{id}/approvals`, `POST /matches/{id}/approve`, `POST /matches/{id}/reject`
 
 ## Design
 
@@ -128,3 +129,4 @@ Coordination
 - Changing an API endpoint or response shape: update the API section above (and `backend/API.md`) in the same commit, so the frontend stays in sync.
 - Don't edit files the other side owns without a reason: backend sessions own `backend/`, frontend sessions own `frontend/`.
 - Don't add features outside the PRD MVP "In" list without asking.
+- No medical or nursing tasks. Evening company is non-medical and verified only.

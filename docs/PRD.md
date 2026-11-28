@@ -42,6 +42,10 @@ Seniors never need to use the app themselves: a coordinator speaks for them.
 | Coordinator | Care home staff member or NGO field worker | Low effort, control over who contacts their residents | Registers seniors (with consent), posts requests on their behalf, confirms sessions happened, can block a volunteer |
 | Sponsor | IMC, later other companies and foundations | A countable outcome per euro | Funds a credit budget, chooses which rewards or regions to fund, watches an impact dashboard |
 
+## Task board (added 2026-11-28)
+
+Volunteers browse a board of open tasks from many seniors, ranked by matching, and pick one. Twelve categories from chats to Christmas help and evening company, no medical care. Remote tasks book instantly, in-person tasks need coordinator approval. Full spec: [TASK_BOARD.md](TASK_BOARD.md), which wins over this file where they differ.
+
 ## Core loop
 
 1. Coordinator posts a request for a senior.
@@ -129,8 +133,8 @@ Funding
 Critical feature: one unbroken loop: request, match, call, confirm, credits, redeem.
 
 In
-- Volunteer web app, mobile-first: sign up, profile, match inbox, join call, wallet, reward shop
-- Coordinator view: add a senior, post a request, confirm a session with one tap
+- Volunteer web app, mobile-first: sign up, profile, task board (ranked by matching), my tasks, join call, wallet, reward shop
+- Coordinator view: add a senior, post a task, approve in-person volunteers, confirm a session with one tap
 - Matching service with filters, score and one-line reason
 - In-browser video call (embedded Jitsi), duration logged
 - Credit ledger and reward shop with 4 or 5 items
