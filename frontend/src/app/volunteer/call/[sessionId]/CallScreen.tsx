@@ -16,6 +16,8 @@ function jitsiSrc(url: string, name: string) {
   return `${url}#${hash}`;
 }
 
+const toMinutes = (seconds: number) => Math.max(1, Math.round(seconds / 60));
+
 export function CallScreen() {
   const { sessionId } = useParams<{ sessionId: string }>();
   const id = Number(sessionId);
@@ -36,10 +38,7 @@ export function CallScreen() {
       .then((s) => {
         if (!live) return;
         setSession(s);
-        if (s.ended_at) {
-          const ms = Date.parse(s.ended_at) - Date.parse(s.started_at);
-          setEndedMin(Number.isFinite(ms) ? Math.max(1, Math.round(ms / 60000)) : 1);
-        }
+        if (s.ended_at) setEndedMin(toMinutes(s.duration_seconds ?? 0));
       })
       .catch((e) => live && setError(plainError(e)));
     return () => {
@@ -80,8 +79,8 @@ export function CallScreen() {
     setEnding(true);
     setError(null);
     try {
-      await api.endSession(id);
-      setEndedMin(Math.max(1, Math.round(elapsed / 60)));
+      const s = await api.endSession(id);
+      setEndedMin(toMinutes(s.duration_seconds ?? elapsed));
     } catch (e) {
       setError(plainError(e));
     } finally {
@@ -139,8 +138,14 @@ export function CallScreen() {
 
       <div
         ref={frameBox}
-        className="absolute inset-x-3 top-20 bottom-28 mx-auto max-w-5xl overflow-hidden rounded-[var(--glass-radius)] bg-black"
-      />
+        className="absolute inset-x-3 top-20 bottom-28 mx-auto flex max-w-5xl items-center justify-center overflow-hidden rounded-[var(--glass-radius)] bg-black"
+      >
+        {!url && (
+          <p className="p-6 text-center text-white">
+            This one is a visit, so there is no video call.
+          </p>
+        )}
+      </div>
 
       <div className="fixed inset-x-3 bottom-[max(1rem,env(safe-area-inset-bottom))] mx-auto flex max-w-xl flex-col gap-2">
         {error && <p className="surface px-4 py-2 text-center">{error}</p>}

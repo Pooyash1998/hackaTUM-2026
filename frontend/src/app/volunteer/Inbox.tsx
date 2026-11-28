@@ -47,7 +47,8 @@ export function Inbox() {
 
   const visible = (matches ?? []).filter((m) => m.status === "offered" || m.status === "accepted");
   const open = visible.find((m) => m.id === openId) ?? null;
-  const firstAcceptedId = visible.find((m) => m.status === "accepted")?.id;
+  const canCall = (m: MatchOffer) => m.status === "accepted" && m.session_status !== "ended";
+  const firstCallId = visible.find(canCall)?.id;
 
   function replace(updated: MatchOffer) {
     setMatches((cur) => cur?.map((m) => (m.id === updated.id ? { ...m, ...updated } : m)) ?? cur);
@@ -138,10 +139,15 @@ export function Inbox() {
                   ))}
                 </div>
               </button>
-              {m.status === "accepted" && (
+              {m.session_status === "ended" && (
+                <p className="px-4 pb-4 text-ink-muted">
+                  Call done. Waiting for the coordinator to confirm.
+                </p>
+              )}
+              {canCall(m) && (
                 <div className="px-4 pb-4">
                   <GlassButton
-                    variant={m.id === firstAcceptedId ? "prominent" : "glass"}
+                    variant={m.id === firstCallId ? "prominent" : "glass"}
                     size="lg"
                     block
                     disabled={busy}
@@ -209,6 +215,8 @@ export function Inbox() {
                   Not now
                 </GlassButton>
               </div>
+            ) : open.session_status === "ended" ? (
+              <p className="text-ink-muted">Call done. Waiting for the coordinator to confirm.</p>
             ) : (
               <div className="flex flex-col gap-2">
                 <p className="font-semibold text-green-700 dark:text-green-400">
