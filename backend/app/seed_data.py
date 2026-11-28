@@ -11,7 +11,8 @@ CITIES = {
     "Nairobi": (-1.286, 36.817), "Kiambu": (-1.171, 36.835), "Thika": (-1.033, 37.069),
     "Mombasa": (-4.043, 39.668), "Kisumu": (-0.091, 34.768), "Nakuru": (-0.303, 36.080),
     "Othaya": (-0.547, 36.943), "Nyeri": (-0.420, 36.947), "Siaya": (0.061, 34.288),
-    "Kilifi": (-3.630, 39.849),
+    "Kilifi": (-3.630, 39.849), "Machakos": (-1.517, 37.263), "Kitui": (-1.367, 38.011),
+    "Kakamega": (0.282, 34.752), "Bungoma": (0.564, 34.561),
 }
 
 GERMANY = {"Munich", "Berlin", "Hamburg", "Cologne", "Frankfurt", "Stuttgart"}
@@ -19,11 +20,11 @@ GERMANY = {"Munich", "Berlin", "Hamburg", "Cologne", "Frankfurt", "Stuttgart"}
 # name, organisation, country, visit radius km, cities they cover
 COORDINATORS = [
     ("Wanjiru Kamau", "Nairobi Elder Care Network", "Kenya", 30,
-     ["Nairobi", "Kiambu", "Thika", "Nakuru", "Othaya", "Nyeri"]),
+     ["Nairobi", "Kiambu", "Thika", "Nakuru", "Othaya", "Nyeri", "Machakos", "Kitui"]),
     ("Petra Huber", "Seniorenheim Sonnenhof Muenchen", "Germany", 15, ["Munich", "Stuttgart"]),
     ("Jonas Becker", "Nachbarschaftshilfe Berlin", "Germany", 20, ["Berlin"]),
     ("Fatuma Ali", "Mombasa Wazee Support", "Kenya", 25, ["Mombasa", "Kilifi"]),
-    ("Daniel Ouma", "Kisumu Lakeside Elders", "Kenya", 30, ["Kisumu", "Siaya"]),
+    ("Daniel Ouma", "Kisumu Lakeside Elders", "Kenya", 30, ["Kisumu", "Siaya", "Kakamega", "Bungoma"]),
     ("Birgit Schulz", "Pflegeheim Elbblick Hamburg", "Germany", 15, ["Hamburg"]),
     ("Sabine Koch", "Seniorenzentrum Haus am Main", "Germany", 15, ["Frankfurt"]),
     ("Thomas Wagner", "Rheinblick Pflegeheim Koeln", "Germany", 15, ["Cologne"]),
@@ -48,7 +49,7 @@ REWARDS = [
     ("Exam prep bundle", "KCSE revision books and a scientific calculator", "supplies", 80, 80, 3, "Kenya"),
     ("Study data pack", "20 GB of data for online classes", "data", 50, 200, 3, "Kenya"),
 ]
-REWARD_WEIGHTS = [35, 28, 14, 17, 6, 12, 14, 12, 16]
+REWARD_WEIGHTS = [35, 28, 14, 17, 6, 12, 14, 14, 30]
 
 
 def s(day, start, end):
@@ -160,12 +161,22 @@ GROUPS = {
            ["Mwanaisha", "Rashid", "Saida", "Juma", "Mariam"],
            ["Salim", "Rehema", "Hamisi", "Mwajuma", "Shaban", "Riziki", "Bahati", "Khadija",
             "Omari", "Asha", "Tumaini", "Nuru", "Zuberi"]),
+    "kam": (["Machakos", "Kitui"], ["Kamba", "Swahili"],
+            ["Mutua", "Mwende", "Nzioka"],
+            ["Mutheu", "Kioko", "Ndinda", "Musyoka", "Mbithe", "Wambua"]),
+    "luh": (["Kakamega", "Bungoma"], ["Luhya", "Swahili"],
+            ["Wafula", "Nekesa", "Barasa"],
+            ["Wekesa", "Nafula", "Simiyu", "Khaemba", "Makokha", "Naliaka"]),
+    "so": (["Nairobi"], ["Somali", "Swahili", "English"],
+           ["Halima", "Abdi", "Hawa"],
+           ["Ayaan", "Hodan", "Yusuf", "Farah", "Sagal", "Deeqa", "Abdirahman"]),
 }
 
 # how many generated seniors and volunteers per group (40 + 110)
-SENIOR_COUNTS = {"de": 16, "tr": 4, "ar": 3, "ru": 2, "pl": 2, "ki": 8, "luo": 4, "sw": 5}
-VOLUNTEER_COUNTS = {"de": 34, "tr": 10, "ar": 7, "ru": 5, "pl": 5, "kd": 4, "ki": 20, "luo": 12,
-                    "sw": 13}
+SENIOR_COUNTS = {"de": 12, "tr": 3, "ar": 3, "ru": 2, "pl": 2, "ki": 6, "luo": 3, "sw": 3,
+                 "kam": 2, "luh": 2, "so": 2}
+VOLUNTEER_COUNTS = {"de": 30, "tr": 9, "ar": 6, "ru": 4, "pl": 4, "kd": 4, "ki": 17, "luo": 10,
+                    "sw": 10, "kam": 5, "luh": 5, "so": 6}
 
 INTERESTS_COMMON = ["football", "music", "cooking", "gardening", "history", "news", "films",
                     "family", "travel", "poetry", "storytelling", "dancing", "walking", "birds"]
