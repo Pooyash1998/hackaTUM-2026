@@ -2,8 +2,9 @@ import type { Role } from "./identity";
 import { mock } from "./mock";
 
 export const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000";
-// In dev, fall back to mock data while the backend is down. Never in production.
-const MOCK_FALLBACK = process.env.NODE_ENV === "development";
+// Mock data when the backend is unreachable: always in dev, in prod only with NEXT_PUBLIC_API_MOCK=1
+const MOCK_FALLBACK =
+  process.env.NODE_ENV === "development" || process.env.NEXT_PUBLIC_API_MOCK === "1";
 
 export type TimeWindow = { day: string; start: string; end: string };
 
