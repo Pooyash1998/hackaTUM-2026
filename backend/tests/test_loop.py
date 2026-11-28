@@ -60,7 +60,7 @@ def test_full_loop(client):
 
     # coordinator sees it awaiting confirmation and confirms
     pending = client.get(f"/coordinators/{coord_id}/sessions").json()
-    assert [s["id"] for s in pending] == [sess["id"]]
+    assert pending[0]["id"] == sess["id"]  # newest first, other seeded calls follow
     wrong = client.post(
         f"/sessions/{sess['id']}/confirm", json={"rating": "up", "coordinator_id": coord_id + 1}
     )
@@ -73,7 +73,9 @@ def test_full_loop(client):
     assert conf["bonus_awarded"] is True
     assert [r["kind"] for r in conf["ledger_rows"]] == ["earn", "bonus"]
     assert all(r["sponsor_id"] == imc["id"] for r in conf["ledger_rows"])
-    assert client.get(f"/coordinators/{coord_id}/sessions").json() == []
+    assert sess["id"] not in [
+        x["id"] for x in client.get(f"/coordinators/{coord_id}/sessions").json()
+    ]
 
     # wallet +10
     wallet = client.get(f"/volunteers/{amani['id']}/wallet").json()

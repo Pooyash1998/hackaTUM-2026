@@ -36,16 +36,19 @@ SPONSORS = [
     ("Munich Community Foundation", 3000, "Munich"),
 ]
 
-# name, description, icon, price, stock (all funded by IMC)
+# name, description, icon, price, stock, sponsor id, region (ids 1 to 5 stay IMC for the demo)
 REWARDS = [
-    ("Mobile data bundle", "10 GB of mobile data", "data", 30, 500),
-    ("School supplies", "Books, pens and a backpack", "supplies", 50, 300),
-    ("Online course fees", "Fees for one online course of your choice", "course", 120, 100),
-    ("Tablet", "A 10-inch tablet for school and video calls", "tablet", 300, 40),
-    ("Laptop", "A refurbished laptop for studying", "laptop", 700, 10),
+    ("Mobile data bundle", "10 GB of mobile data", "data", 30, 500, 1, "Any"),
+    ("School supplies", "Books, pens and a backpack", "supplies", 50, 300, 1, "Any"),
+    ("Online course fees", "Fees for one online course of your choice", "course", 120, 100, 1, "Any"),
+    ("Tablet", "A 10-inch tablet for school and video calls", "tablet", 300, 40, 1, "Any"),
+    ("Laptop", "A refurbished laptop for studying", "laptop", 700, 10, 1, "Any"),
+    ("Language course voucher", "A German or English course at a Munich adult education centre", "course", 150, 40, 4, "Germany"),
+    ("Christmas book bundle", "Three books of your choice for the holidays", "supplies", 60, 100, 2, "Any"),
+    ("Exam prep bundle", "KCSE revision books and a scientific calculator", "supplies", 80, 80, 3, "Kenya"),
+    ("Study data pack", "20 GB of data for online classes", "data", 50, 200, 3, "Kenya"),
 ]
-# weights for past redemptions, same order as REWARDS
-REWARD_WEIGHTS = [35, 28, 14, 17, 6]
+REWARD_WEIGHTS = [35, 28, 14, 17, 6, 12, 14, 12, 16]
 
 
 def s(day, start, end):

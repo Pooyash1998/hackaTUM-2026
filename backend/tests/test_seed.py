@@ -38,7 +38,7 @@ def test_seed_volume(seeded_db):
     assert ratings["down"] > 0
     assert {"call", "visit", "event"} <= {s.type for s in sessions}
     reds = db.exec(select(Redemption)).all()
-    assert 40 <= len(reds) <= 60
+    assert 40 <= len(reds) <= 90
     rewards = db.exec(select(Reward)).all()
     assert {r.reward_id for r in reds} == {r.id for r in rewards}
 

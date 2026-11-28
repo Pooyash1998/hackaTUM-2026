@@ -376,6 +376,39 @@ class RewardCount(BaseModel):
     count: int
 
 
+class WeekPoint(BaseModel):
+    week_start: str  # ISO date of the Monday
+    credits: int
+    hours: float
+    sessions: int
+
+
+class CategoryPoint(BaseModel):
+    category: str
+    label: str
+    sessions: int
+    hours: float
+
+
+class CountryPoint(BaseModel):
+    country: str
+    seniors: int
+    sessions: int
+
+
+class ImpactEvent(BaseModel):
+    kind: Literal["session", "redemption"]
+    at: datetime
+    volunteer_id: int
+    volunteer_name: str
+    senior_id: int | None = None
+    senior_name: str | None = None
+    category: str | None = None
+    title: str | None = None
+    credits: int
+    reward_name: str | None = None
+
+
 class DashboardOut(BaseModel):
     sponsor_id: int
     name: str
@@ -389,6 +422,10 @@ class DashboardOut(BaseModel):
     volunteers_supported: int
     rewards_redeemed: int
     rewards_by_type: list[RewardCount]
+    weekly: list[WeekPoint] = []
+    by_category: list[CategoryPoint] = []
+    by_country: list[CountryPoint] = []
+    recent: list[ImpactEvent] = []
 
 
 # ---------- builders ----------
