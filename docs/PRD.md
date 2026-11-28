@@ -149,7 +149,7 @@ Faked for the demo
 
 ## Tech architecture and data model
 
-- Frontend: React + Vite + TypeScript + Tailwind, three views (volunteer, coordinator, sponsor) behind a role switch
+- Frontend: Next.js (App Router) + TypeScript + Tailwind, three views (volunteer, coordinator, sponsor) behind a role switch
 - Backend: FastAPI (Python), REST
 - Database: SQLite via SQLModel for the demo (Postgres later)
 - Matching: Python module in the backend; interest embeddings from a small sentence-embedding model, cached per profile

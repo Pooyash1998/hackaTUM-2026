@@ -15,7 +15,7 @@ Build this loop first in its simplest form, then polish. Do not start features o
 ## Stack
 
 - `backend/`: Python 3.11+, FastAPI, SQLModel on SQLite (`backend/mzee.db`), pytest
-- `frontend/`: React + Vite + TypeScript + Tailwind, mobile-first
+- `frontend/`: Next.js (App Router, `src/` dir) + TypeScript + Tailwind, mobile-first. Talks to FastAPI over REST; no Next API routes or server actions for app data
 - Calls: Jitsi Meet embedded via iframe, room name per session (`mzee-<session_id>`)
 - No real auth: a role switch (volunteer / coordinator / sponsor) and a user picker from seeded data
 
@@ -24,7 +24,7 @@ Build this loop first in its simplest form, then polish. Do not start features o
 ```
 backend/
   app/
-    main.py        FastAPI app, CORS, router includes
+    main.py        FastAPI app, CORS (localhost:3000 + deployed frontend), router includes
     db.py          engine, session dependency, create_all
     models.py      SQLModel tables (see PRD data model)
     schemas.py     request/response models
@@ -35,9 +35,14 @@ backend/
   tests/           test_matching.py, test_ledger.py, test_loop.py
 frontend/
   src/
-    api.ts         typed fetch client, base URL from VITE_API_URL
-    views/volunteer/, views/coordinator/, views/sponsor/
-    components/
+    app/           layout.tsx (imports glass.css), page.tsx (role switch)
+      volunteer/   inbox, call/[sessionId], wallet, shop
+      coordinator/ seniors, new request, confirm session
+      sponsor/     dashboard
+      styleguide/  all glass primitives
+    lib/api.ts     typed fetch client, base URL from NEXT_PUBLIC_API_URL
+    components/glass/  GlassPanel, GlassButton, GlassPill, GlassBar, GlassSheet, GlassGroup
+    styles/glass.css
 docs/PRD.md
 ```
 
@@ -55,7 +60,7 @@ pytest
 # frontend
 cd frontend
 npm install
-npm run dev                   # http://localhost:5173
+npm run dev                   # http://localhost:3000
 ```
 
 ## API (draft, keep in sync with code)

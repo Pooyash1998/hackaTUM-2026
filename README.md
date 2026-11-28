@@ -8,6 +8,6 @@ Built at hackaTUM 2026 for the IMC "Tech for Good" challenge.
 
 - Product spec: [docs/PRD.md](docs/PRD.md)
 - Backend: `backend/` (FastAPI)
-- Frontend: `frontend/` (React + Vite)
+- Frontend: `frontend/` (Next.js)
 
 See `CLAUDE.md` for setup commands.

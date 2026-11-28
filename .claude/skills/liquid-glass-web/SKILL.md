@@ -1,6 +1,6 @@
 ---
 name: liquid-glass-web
-description: Apple-style Liquid Glass design system for the Mzee web app (React + Vite + Tailwind). Use for any frontend UI work in this repo, including new screens, components, buttons, nav bars, sheets, cards, pills, forms or styling changes, even when the request doesn't mention glass or design.
+description: Apple-style Liquid Glass design system for the Mzee web app (Next.js App Router + Tailwind). Use for any frontend UI work in this repo, including new screens, components, buttons, nav bars, sheets, cards, pills, forms or styling changes, even when the request doesn't mention glass or design.
 ---
 
 # Liquid Glass for the web (Mzee)
@@ -21,7 +21,7 @@ Apple's Liquid Glass is a native iOS/macOS material. Browsers have no native ver
 
 ## Tokens and base class
 
-Put this in `frontend/src/styles/glass.css` and import it once in `main.tsx`:
+Put this in `frontend/src/styles/glass.css` and import it once in `src/app/layout.tsx`:
 
 ```css
 :root {
@@ -113,7 +113,7 @@ Put this in `frontend/src/styles/glass.css` and import it once in `main.tsx`:
 | `GlassSheet` | Bottom sheets and modals (match details, reward confirm) | slides up, dims the background, focus-trapped |
 | `GlassGroup` | Groups related buttons into one shape | one glass container, children use `inner` |
 
-Keep the API small and typed. Feature code composes these; it never writes `backdrop-filter` itself.
+Keep the API small and typed. Mark interactive primitives (`GlassButton`, `GlassSheet`, `GlassPill`) with `"use client"`. Feature code composes these; it never writes `backdrop-filter` itself.
 
 ## Background
 
