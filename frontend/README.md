@@ -1,6 +1,6 @@
 # Mzee frontend
 
-Next.js 16 (App Router) + TypeScript + Tailwind v4, Liquid Glass UI.
+Next.js 16 (App Router) + TypeScript + Tailwind v4, white minimal UI (21st.dev style).
 
 ```bash
 npm install

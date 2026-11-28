@@ -42,7 +42,7 @@ export function CoordinatorBars() {
         </div>
       </GlassBar>
 
-      <GlassBar placement="tabs" aria-label="Coordinator" className="md:top-20!">
+      <GlassBar placement="tabs" aria-label="Coordinator">
         {TABS.map((t) => (
           <GlassButton
             key={t.href}
