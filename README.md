@@ -6,8 +6,42 @@ Mzee matches young volunteers with lonely seniors for calls and visits in a lang
 
 Built at hackaTUM 2026 for the IMC "Tech for Good" challenge.
 
-- Product spec: [docs/PRD.md](docs/PRD.md)
-- Backend: `backend/` (FastAPI)
-- Frontend: `frontend/` (Next.js)
+## Stack
 
-See `CLAUDE.md` for setup commands.
+| Part | Tech |
+| --- | --- |
+| Backend | Python 3.13, FastAPI, SQLModel, SQLite, pytest, managed with [uv](https://docs.astral.sh/uv/) |
+| Frontend | Next.js 16 (App Router), React, TypeScript, Tailwind v4, Liquid Glass UI |
+| Calls | Jitsi Meet, embedded via iframe |
+
+## Run it locally
+
+Prerequisites: [uv](https://docs.astral.sh/uv/getting-started/installation/) and Node.js 20+.
+
+```bash
+# backend, http://localhost:8000 (API docs at /docs)
+cd backend
+uv sync
+uv run python -m app.seed
+uv run uvicorn app.main:app --reload
+
+# frontend, http://localhost:3000 (in a second terminal)
+cd frontend
+npm install
+npm run dev
+```
+
+Tests: `cd backend && uv run pytest`. Reset demo data any time with `POST /admin/reset`.
+
+## Contributing (team)
+
+- Pull before you push: `git pull --rebase origin main`, never force-push `main`.
+- Never commit `.env`, `*.db`, `.venv` or `node_modules`.
+- Python deps via `uv add`, JS deps via `npm install`, commit the lockfiles.
+- Full rules for humans and Claude sessions: [CLAUDE.md](CLAUDE.md).
+
+## Docs
+
+- Product spec: [docs/PRD.md](docs/PRD.md)
+- Agent and team rules: [CLAUDE.md](CLAUDE.md)
+- Design system: [.claude/skills/liquid-glass-web/SKILL.md](.claude/skills/liquid-glass-web/SKILL.md)

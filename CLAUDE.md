@@ -15,7 +15,7 @@ Build this loop first in its simplest form, then polish. Do not start features o
 ## Stack
 
 - `backend/`: Python 3.13 managed with uv (`pyproject.toml` + `uv.lock`, no requirements.txt), FastAPI, SQLModel on SQLite (`backend/mzee.db`), pytest
-- `frontend/`: Next.js (App Router, `src/` dir) + TypeScript + Tailwind, mobile-first. Talks to FastAPI over REST; no Next API routes or server actions for app data
+- `frontend/`: Next.js 16 (App Router, `src/` dir) + TypeScript + Tailwind v4, mobile-first. Talks to FastAPI over REST; no Next API routes or server actions for app data. This Next version has breaking changes vs. older training data: read `frontend/AGENTS.md` and the guides in `frontend/node_modules/next/dist/docs/` before writing Next-specific code. `cacheComponents` is on
 - Calls: Jitsi Meet embedded via iframe, room name per session (`mzee-<session_id>`)
 - No real auth: a role switch (volunteer / coordinator / sponsor) and a user picker from seeded data
 
@@ -89,4 +89,37 @@ Apple-style Liquid Glass, adapted for the web. **Use the `liquid-glass-web` skil
 - Seed data is deterministic so the demo is the same every run.
 - Keep the UI simple: one main action per screen, big buttons, plain words.
 - Write tests for matching, ledger and the full loop. Run them before saying something works.
-- Small commits with clear messages. Don't commit `.env`, `*.db` or `node_modules`.
+
+## Team workflow (read this, every Claude session)
+
+Several people and several Claude sessions push to `main` at the same time. Follow these exactly.
+
+Git
+- Work on `main`, commit small and often, push right after each logical change so the team sees it.
+- Before every push: `git fetch origin && git pull --rebase origin main`, then `git push origin main`. Never `git push --force` on `main`.
+- On a rebase conflict, resolve it keeping both sides' intent, re-run the tests, then `git rebase --continue`. If unsure, stop and ask.
+- Stage only the paths you changed (`git add backend/...`, `git add frontend/...`). Never `git add -A` or `git add .`, another session may have half-done work in the tree.
+- Commit messages: one line, imperative, no body (e.g. `Add wallet screen`). Prefix nothing, no emojis.
+- Before committing, check `git status` and `git diff --cached --stat` for anything that must not be pushed.
+
+Never commit
+- `.env`, `.env.*` (only `.env.example` with placeholder values), API keys, tokens
+- `backend/mzee.db` or any `*.db`, `.venv/`, `__pycache__/`
+- `frontend/node_modules/`, `frontend/.next/`
+- If a secret was committed, tell the user immediately: rotating the key matters more than rewriting history.
+
+Python (backend)
+- Use uv only. `uv add <pkg>` / `uv add --dev <pkg>`, `uv run <cmd>`. Never `pip install`, never a `requirements.txt`. Commit `pyproject.toml` and `uv.lock` together.
+- Run `uv run pytest` before pushing backend changes.
+
+Node (frontend)
+- Use npm only (no yarn, pnpm or bun). Commit `package.json` and `package-lock.json` together.
+- Run `npm run build` before pushing frontend changes; it type-checks.
+
+Config
+- Frontend reads `NEXT_PUBLIC_API_URL` (default `http://localhost:8000`). Backend reads `FRONTEND_ORIGIN` for CORS. Document new env vars in the matching `.env.example`.
+
+Coordination
+- Changing an API endpoint or response shape: update the API section above (and `backend/API.md`) in the same commit, so the frontend stays in sync.
+- Don't edit files the other side owns without a reason: backend sessions own `backend/`, frontend sessions own `frontend/`.
+- Don't add features outside the PRD MVP "In" list without asking.
