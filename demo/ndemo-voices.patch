@@ -1,0 +1,88 @@
+diff --git a/package.json b/package.json
+index 0a437c3..f867a71 100644
+--- a/package.json
++++ b/package.json
+@@ -7,6 +7,7 @@
+     "dev": "tsc --watch"
+   },
+   "dependencies": {
++    "@elevenlabs/elevenlabs-js": "^2.80.0",
+     "chalk": "^5",
+     "commander": "^12",
+     "execa": "^9",
+diff --git a/src/cli.ts b/src/cli.ts
+index c389daf..a7e7b2d 100644
+--- a/src/cli.ts
++++ b/src/cli.ts
+@@ -12,6 +12,10 @@ import { execSync } from "node:child_process";
+ import fs from "node:fs";
+ import path from "node:path";
+ 
++// load API keys from the project's .env (run from the project root) before any SDK is created
++const envFile = path.resolve(".env");
++if (fs.existsSync(envFile)) process.loadEnvFile(envFile);
++
+ const program = new Command();
+ 
+ program
+diff --git a/src/schema.ts b/src/schema.ts
+index c10352f..15a74d2 100644
+--- a/src/schema.ts
++++ b/src/schema.ts
+@@ -127,9 +127,10 @@ const PlaybookSchema = z.object({
+     setup: z.array(SetupStepSchema).optional(),
+   }),
+   tts: z.object({
+-    provider: z.enum(["openai", "elevenlabs"]).default("openai"),
++    provider: z.enum(["openai", "elevenlabs", "macos"]).default("openai"),
+     voice: z.string().default("alloy"),
+     speed: z.number().positive().default(1.0),
++    model: z.string().optional(),
+   }).default({}),
+   recording: z.object({
+     outputDir: z.string().default("."),
+diff --git a/src/tts.ts b/src/tts.ts
+index 3e9ee7d..ebf0a91 100644
+--- a/src/tts.ts
++++ b/src/tts.ts
+@@ -3,6 +3,9 @@ import path from "node:path";
+ import crypto from "node:crypto";
+ import { execa } from "execa";
+ import OpenAI from "openai";
++import { ElevenLabsClient } from "@elevenlabs/elevenlabs-js";
++import { Readable } from "node:stream";
++import { pipeline } from "node:stream/promises";
+ import type { Playbook, Segment } from "./schema.js";
+ 
+ interface TtsResult {
+@@ -81,6 +84,30 @@ async function ensureAudio(
+ 
+     const arrayBuffer = await response.arrayBuffer();
+     fs.writeFileSync(audioPath, new Uint8Array(arrayBuffer));
++  } else if (playbook.tts.provider === "elevenlabs") {
++    // voice = ElevenLabs voice ID; the SDK reads ELEVENLABS_API_KEY from the environment
++    const client = new ElevenLabsClient();
++    const audio = await client.textToSpeech.convert(playbook.tts.voice, {
++      text: segment.narration!,
++      modelId: playbook.tts.model ?? "eleven_v4",
++      outputFormat: "mp3_44100_128",
++    });
++    const raw = audioPath.replace(/\.mp3$/, ".raw.mp3");
++    await pipeline(Readable.fromWeb(audio as any), fs.createWriteStream(raw));
++    if (playbook.tts.speed !== 1) {
++      // eleven_v4 has no speed setting: change tempo, keep pitch
++      await execa("ffmpeg", ["-y", "-loglevel", "error", "-i", raw, "-filter:a", `atempo=${playbook.tts.speed}`, "-b:a", "192k", audioPath]);
++      fs.rmSync(raw, { force: true });
++    } else {
++      fs.renameSync(raw, audioPath);
++    }
++  } else if (playbook.tts.provider === "macos") {
++    // local macOS speech: no API key, ~175 words per minute at speed 1
++    const aiff = audioPath.replace(/\.mp3$/, ".aiff");
++    const rate = String(Math.round(175 * playbook.tts.speed));
++    await execa("say", ["-v", playbook.tts.voice, "-r", rate, "-o", aiff, segment.narration!]);
++    await execa("ffmpeg", ["-y", "-loglevel", "error", "-i", aiff, "-ar", "44100", "-b:a", "192k", audioPath]);
++    fs.rmSync(aiff, { force: true });
+   } else {
+     throw new Error(`TTS provider "${playbook.tts.provider}" not yet implemented`);
+   }

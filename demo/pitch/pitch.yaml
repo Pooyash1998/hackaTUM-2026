@@ -26,10 +26,10 @@ app:
       if:
         visible: "header button[aria-haspopup='menu']:visible"
 tts:
-  provider: elevenlabs
-  voice: EXAVITQu4vr4xnSDxMaL # Sarah: mature, reassuring, confident
-  model: eleven_v4
+  provider: "elevenlabs"
+  voice: "EXAVITQu4vr4xnSDxMaL"
   speed: 1.08
+  model: "eleven_v4"
 recording:
   outputDir: "."
   fps: 30
@@ -47,8 +47,8 @@ segments:
       - type: "wait"
         duration: 11900
     timing: "parallel"
-    audioDuration: 21050
-    videoDuration: 21051
+    audioDuration: 22523
+    videoDuration: 22524
   - id: "how-it-works"
     narration: "Care homes post what their residents need. Young volunteers pick a task in a language they share. Every confirmed hour earns credits for laptops, tablets and mobile data, funded by sponsors like IMC."
     intent: "scroll through how it works and who it is for"
@@ -66,8 +66,8 @@ segments:
       - type: "wait"
         duration: 4200
     timing: "parallel"
-    audioDuration: 12165
-    videoDuration: 12167
+    audioDuration: 12383
+    videoDuration: 12385
   - id: "coordinator-login"
     narration: "Let's start with Wanjiru, who runs the Nairobi Elder Care Network. She signs in."
     intent: "open log in and sign in as the coordinator demo account"
@@ -98,8 +98,8 @@ segments:
           url: "**/coordinator"
           timeout: 15000
     timing: "parallel"
-    audioDuration: 5205
-    videoDuration: 5704
+    audioDuration: 4965
+    videoDuration: 5438
   - id: "coordinator-overview"
     narration: "Her overview shows what needs her attention: volunteers waiting for her OK before an in-person visit, and calls to confirm."
     intent: "show the coordinator overview with approvals and calls to confirm"
@@ -112,8 +112,8 @@ segments:
       - type: "wait"
         duration: 3400
     timing: "parallel"
-    audioDuration: 7205
-    videoDuration: 7441
+    audioDuration: 7847
+    videoDuration: 7848
   - id: "post-task"
     narration: "Posting a task takes seconds. This week she adds a Christmas visit, so nobody in her care spends the holidays alone. Mzee immediately ranks the best volunteers, with a plain reason for every match."
     intent: "open post a task, pick a category and senior, post it, show the matches"
@@ -158,8 +158,8 @@ segments:
       - type: "wait"
         duration: 3800
     timing: "parallel"
-    audioDuration: 11735
-    videoDuration: 12781
+    audioDuration: 12230
+    videoDuration: 12231
   - id: "volunteer-login"
     narration: "Now meet Amani. She is twenty, studies in Munich, works a side job, and speaks Swahili."
     intent: "switch account and sign in as Amani"
@@ -196,8 +196,8 @@ segments:
       - type: "wait"
         duration: 1300
     timing: "parallel"
-    audioDuration: 6079
-    videoDuration: 6983
+    audioDuration: 6304
+    videoDuration: 6982
   - id: "board"
     narration: "Her board works like a marketplace. Tasks from seniors in Germany and Kenya, in Swahili, Kikuyu, Luo, Kamba, Somali, German, Turkish and more, ranked by language, interests and free time. Right now it is full of Christmas tasks: hanging Herbert's Christmas lights, baking biscuits, or helping at a care home party."
     intent: "show the task board, use a filter and the search"
@@ -225,8 +225,8 @@ segments:
       - type: "wait"
         duration: 1300
     timing: "parallel"
-    audioDuration: 20912
-    videoDuration: 20913
+    audioDuration: 19932
+    videoDuration: 19933
   - id: "claim"
     narration: "At the top is Grace, seventy nine, who lives alone near Nairobi. They have talked every Thursday for three weeks. Amani books this week's call with one tap."
     intent: "open Grace's task and book it"
@@ -254,8 +254,8 @@ segments:
       - type: "wait"
         duration: 2600
     timing: "parallel"
-    audioDuration: 9378
-    videoDuration: 11798
+    audioDuration: 9712
+    videoDuration: 10417
   - id: "call"
     narration: "The video call runs right inside Mzee, so no phone numbers are ever shared, and the start and end are logged automatically."
     intent: "go to my tasks, start the call, then end it"
@@ -294,8 +294,8 @@ segments:
       - type: "wait"
         duration: 800
     timing: "parallel"
-    audioDuration: 6781
-    videoDuration: 17546
+    audioDuration: 7414
+    videoDuration: 15476
   - id: "confirm"
     narration: "Back in Nairobi, Wanjiru confirms the call happened with a single tap. It was Amani's fourth weekly call with Grace, so she earns ten credits plus a forty credit continuity bonus."
     intent: "switch to Wanjiru and confirm Amani's call"
@@ -346,8 +346,8 @@ segments:
       - type: "wait"
         duration: 3400
     timing: "parallel"
-    audioDuration: 11045
-    videoDuration: 14616
+    audioDuration: 10975
+    videoDuration: 13737
   - id: "wallet"
     narration: "Amani's wallet now holds three hundred credits. That is exactly the price of a tablet."
     intent: "switch to Amani and open the wallet"
@@ -390,8 +390,8 @@ segments:
       - type: "wait"
         duration: 4200
     timing: "parallel"
-    audioDuration: 5128
-    videoDuration: 11150
+    audioDuration: 5713
+    videoDuration: 10186
   - id: "redeem"
     narration: "She redeems it in the reward shop. A tablet for her studies, paid for by IMC."
     intent: "open the shop and redeem the tablet"
@@ -426,8 +426,8 @@ segments:
       - type: "wait"
         duration: 3000
     timing: "parallel"
-    audioDuration: 5060
-    videoDuration: 10219
+    audioDuration: 5479
+    videoDuration: 9005
   - id: "sponsor"
     narration: "And this is what IMC sees. Credits funded, hours of company, seniors reached, and every learning tool redeemed, updating live. Amani's tablet is already in the feed."
     intent: "switch to IMC and show the sponsor dashboard"
@@ -481,8 +481,8 @@ segments:
       - type: "wait"
         duration: 3800
     timing: "parallel"
-    audioDuration: 10445
-    videoDuration: 17882
+    audioDuration: 11192
+    videoDuration: 16083
   - id: "report"
     narration: "Sponsors also get an impact report, ready to share with their team."
     intent: "open the reports page"
@@ -502,8 +502,8 @@ segments:
       - type: "wait"
         duration: 2100
     timing: "parallel"
-    audioDuration: 4124
-    videoDuration: 6201
+    audioDuration: 3931
+    videoDuration: 5416
   - id: "outro"
     narration: "This Christmas, nobody should be alone. One budget. Two people helped. Gen Z, meet Mzee."
     intent: "end on the landing page hero"
@@ -516,5 +516,5 @@ segments:
       - type: "wait"
         duration: 5100
     timing: "parallel"
-    audioDuration: 6314
-    videoDuration: 6665
+    audioDuration: 7339
+    videoDuration: 7340
