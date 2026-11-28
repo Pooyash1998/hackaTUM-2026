@@ -1,5 +1,5 @@
-import { RequestForm } from "./RequestForm";
+import { PostTaskForm } from "./PostTaskForm";
 
 export default function RequestsPage() {
-  return <RequestForm />;
+  return <PostTaskForm />;
 }
