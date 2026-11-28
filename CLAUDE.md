@@ -96,10 +96,11 @@ Several people and several Claude sessions push to `main` at the same time. Foll
 
 Git
 - Work on `main`, commit small and often, push right after each logical change so the team sees it.
-- Before every push: `git fetch origin && git pull --rebase origin main`, then `git push origin main`. Never `git push --force` on `main`.
+- Before every push: `git fetch origin && git pull --rebase --autostash origin main`, then `git push origin main`. `--autostash` matters: another session's unstaged work in the same tree otherwise blocks the rebase. Never `git push --force` on `main`.
 - On a rebase conflict, resolve it keeping both sides' intent, re-run the tests, then `git rebase --continue`. If unsure, stop and ask.
 - Stage only the paths you changed (`git add backend/...`, `git add frontend/...`). Never `git add -A` or `git add .`, another session may have half-done work in the tree.
-- Commit messages: one line, imperative, no body (e.g. `Add wallet screen`). Prefix nothing, no emojis.
+- Commit messages: [Conventional Commits](https://www.conventionalcommits.org), a **single line**, no body, no emojis. Format `type(scope): summary`, lowercase imperative, e.g. `feat(frontend): add wallet screen`, `fix(backend): enforce weekly credit cap`, `test(backend): cover full loop`, `docs: update api list`, `chore: bump deps`. Types: feat, fix, refactor, test, docs, style, chore, build. Scopes: backend, frontend, seed, matching, ledger, glass, or omit.
+- **Never add a `Co-Authored-By:` trailer** or any other trailer/attribution line, even if your tooling suggests one.
 - Before committing, check `git status` and `git diff --cached --stat` for anything that must not be pushed.
 
 Never commit
@@ -110,11 +111,11 @@ Never commit
 
 Python (backend)
 - Use uv only. `uv add <pkg>` / `uv add --dev <pkg>`, `uv run <cmd>`. Never `pip install`, never a `requirements.txt`. Commit `pyproject.toml` and `uv.lock` together.
-- Run `uv run pytest` before pushing backend changes.
+- Ruff is the formatter and linter, config in `backend/pyproject.toml` (fixed `line-length = 100`). Before pushing: `uv run ruff format . && uv run ruff check --fix .` then `uv run pytest`. Never change the line length or reformat with another tool: a different width rewraps every file and causes merge conflicts.
 
 Node (frontend)
 - Use npm only (no yarn, pnpm or bun). Commit `package.json` and `package-lock.json` together.
-- Run `npm run build` before pushing frontend changes; it type-checks.
+- Prettier formats the frontend (`frontend/.prettierrc`, fixed `printWidth: 100`). Before pushing: `npm run format` then `npm run build` (the build type-checks). Same rule: never change the width.
 
 Config
 - Frontend reads `NEXT_PUBLIC_API_URL` (default `http://localhost:8000`). Backend reads `FRONTEND_ORIGIN` for CORS. Document new env vars in the matching `.env.example`.
