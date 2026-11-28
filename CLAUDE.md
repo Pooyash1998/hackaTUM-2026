@@ -14,7 +14,7 @@ Build this loop first in its simplest form, then polish. Do not start features o
 
 ## Stack
 
-- `backend/`: Python 3.11+, FastAPI, SQLModel on SQLite (`backend/mzee.db`), pytest
+- `backend/`: Python 3.13 managed with uv (`pyproject.toml` + `uv.lock`, no requirements.txt), FastAPI, SQLModel on SQLite (`backend/mzee.db`), pytest
 - `frontend/`: Next.js (App Router, `src/` dir) + TypeScript + Tailwind, mobile-first. Talks to FastAPI over REST; no Next API routes or server actions for app data
 - Calls: Jitsi Meet embedded via iframe, room name per session (`mzee-<session_id>`)
 - No real auth: a role switch (volunteer / coordinator / sponsor) and a user picker from seeded data
@@ -51,11 +51,10 @@ docs/PRD.md
 ```bash
 # backend
 cd backend
-python -m venv .venv && source .venv/bin/activate
-pip install -r requirements.txt
-python -m app.seed            # reset + seed demo data
-uvicorn app.main:app --reload # http://localhost:8000, docs at /docs
-pytest
+uv sync                                # deps from pyproject.toml + uv.lock
+uv run python -m app.seed              # reset + seed demo data
+uv run uvicorn app.main:app --reload   # http://localhost:8000, docs at /docs
+uv run pytest
 
 # frontend
 cd frontend
