@@ -268,6 +268,25 @@ export type Dashboard = {
   volunteers_supported: number;
   rewards_redeemed: number;
   rewards_by_type: { reward_id: number; name: string; icon: string; count: number }[];
+  weekly?: WeekPoint[];
+  by_category?: { category: string; label: string; sessions: number; hours: number }[];
+  by_country?: { country: string; seniors: number; sessions: number }[];
+  recent?: ImpactEvent[];
+};
+
+export type WeekPoint = { week_start: string; credits: number; hours: number; sessions: number };
+
+export type ImpactEvent = {
+  kind: "session" | "redemption";
+  at: string;
+  volunteer_id: number;
+  volunteer_name: string;
+  senior_id: number | null;
+  senior_name: string | null;
+  category: string | null;
+  title: string | null;
+  credits: number;
+  reward_name: string | null;
 };
 
 export class ApiError extends Error {
