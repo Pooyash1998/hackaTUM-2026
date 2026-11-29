@@ -1,0 +1,14 @@
+# Ping the Echo demo every 10 minutes so the free Render instance never sleeps (it sleeps after 15).
+# GitHub may delay scheduled runs by a few minutes at busy times. Disable after the hackathon.
+name: keep-echo-awake
+on:
+  schedule:
+    - cron: "*/10 * * * *"
+  workflow_dispatch:
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Ping echo-dld.vercel.app
+        run: curl -s -o /dev/null -m 90 -w "%{http_code} in %{time_total}s\n" https://echo-dld.vercel.app/login
