@@ -69,11 +69,13 @@ The live demo is the frontend alone on Vercel in mock mode (`NEXT_PUBLIC_API_MOC
 
 ## Demo video
 
-The pitch video is scripted in [demo/pitch/pitch.yaml](demo/pitch/pitch.yaml) and rendered with [ndemo](https://github.com/splitbrain/ndemo) (a git submodule), narrated by ElevenLabs. With the backend on :8000 and the frontend on :3000 running:
+The pitch video is scripted in [demo/pitch/pitch.yaml](demo/pitch/pitch.yaml) and rendered with [ndemo](https://github.com/splitbrain/ndemo), narrated by ElevenLabs. With the backend on :8000 and the frontend on :3000 running:
 
 ```bash
-git submodule update --init
+git clone https://github.com/splitbrain/ndemo ../ndemo
+(cd ../ndemo && git apply ../hackaTUM-2026/demo/ndemo-voices.patch && npm install && npm run build)
 npx -y @elevenlabs/cli@latest onboard init   # puts ELEVENLABS_API_KEY in .env (gitignored)
+../ndemo/ndemo render demo/pitch/pitch.yaml  # writes demo/pitch/pitch.mp4
 ```
 
 ## Docs
