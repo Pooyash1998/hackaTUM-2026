@@ -1,10 +1,10 @@
 # Deploy (free tier)
 
-Live:
-- Frontend: https://mzee-imc.vercel.app (Vercel project `mzee`, hobby team `pooyashobbyprojects`)
-- Backend: https://mzee-api-bktc.onrender.com (Render service `mzee-api-bktc`, Blueprint `mzee`, Frankfurt, free)
+Live demo: https://mzee-imc.vercel.app (Vercel project `mzee`, hobby team `pooyashobbyprojects`).
 
-Both auto-deploy on every push to `main`. CLIs: `vercel ... --scope pooyashobbyprojects`, `render services`, `render deploys list srv-dc5bark9v7es739u3usg`, `render logs -r srv-dc5bark9v7es739u3usg`.
+It is the frontend alone in mock mode: `NEXT_PUBLIC_API_MOCK=1` and no `NEXT_PUBLIC_API_URL`, so `lib/api.ts` answers every call from `lib/mock.ts` and never touches the network. No backend, no cold starts; state lives in the tab and resets on reload. Redeploy with `cd frontend && vercel deploy --prod --scope pooyashobbyprojects`.
+
+The full stack (below) adds the FastAPI backend on Render.
 
 | Part | Where | Cost |
 | --- | --- | --- |

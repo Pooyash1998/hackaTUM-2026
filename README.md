@@ -6,7 +6,9 @@ Mzee matches young volunteers with lonely seniors for calls and visits in a lang
 
 Built at hackaTUM 2026 for the IMC "Tech for Good" challenge.
 
-Live: [mzee-imc.vercel.app](https://mzee-imc.vercel.app)
+**Live demo: [mzee-imc.vercel.app](https://mzee-imc.vercel.app)**
+
+Pick a demo account on the login screen (volunteer Amani, coordinator Wanjiru, sponsor IMC); any password works. The hosted demo runs entirely in the browser on built-in mock data, so it needs no backend and resets when you reload.
 
 ## The story
 
@@ -63,7 +65,7 @@ Tests: `cd backend && uv run pytest`. Reset demo data any time with `POST /admin
 
 ## Deploy
 
-Free tier: frontend on Vercel, backend Docker image on Render. See [docs/DEPLOY.md](docs/DEPLOY.md).
+The live demo is the frontend alone on Vercel in mock mode (`NEXT_PUBLIC_API_MOCK=1`, no `NEXT_PUBLIC_API_URL`). For the full stack, the backend Docker image runs on Render. See [docs/DEPLOY.md](docs/DEPLOY.md).
 
 ## Demo video
 
