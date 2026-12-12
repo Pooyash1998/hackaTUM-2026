@@ -5,6 +5,8 @@ export const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000
 // Mock data when the backend is unreachable: always in dev, in prod only with NEXT_PUBLIC_API_MOCK=1
 const MOCK_FALLBACK =
   process.env.NODE_ENV === "development" || process.env.NEXT_PUBLIC_API_MOCK === "1";
+// Backend-free demo: mock on and no API URL set, so never touch the network
+const MOCK_ONLY = process.env.NEXT_PUBLIC_API_MOCK === "1" && !process.env.NEXT_PUBLIC_API_URL;
 
 export type TimeWindow = { day: string; start: string; end: string };
 
@@ -299,6 +301,7 @@ export class ApiError extends Error {
 }
 
 async function http<T>(path: string, init?: RequestInit): Promise<T> {
+  if (MOCK_ONLY) return mock(path, init) as Promise<T>;
   let res: Response;
   try {
     res = await fetch(`${API_URL}${path}`, {
