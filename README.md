@@ -10,6 +10,12 @@ Built at hackaTUM 2026 for the IMC "Tech for Good" challenge.
 
 Pick a demo account on the login screen (volunteer Amani, coordinator Wanjiru, sponsor IMC); any password works. The hosted demo runs entirely in the browser on built-in mock data, so it needs no backend and resets when you reload.
 
+## Pitch video
+
+[![Watch the Mzee pitch video (3 min)](docs/media/pitch-thumbnail.jpg)](docs/media/mzee-pitch.mp4)
+
+[Watch the pitch video (3 min, mp4)](docs/media/mzee-pitch.mp4)
+
 ## The story
 
 It's Christmas Eve. Grace, 79, lives alone near Nairobi and hasn't spoken to anyone in four days. In Munich, Amani, 20, speaks Swahili and wants to help, but works weekends to pay rent. Mzee brings them together:
