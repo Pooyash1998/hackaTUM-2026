@@ -2,7 +2,7 @@
 
 Live demo: https://mzee-imc.vercel.app (Vercel project `mzee`, hobby team `pooyashobbyprojects`).
 
-It is the frontend alone in mock mode: `NEXT_PUBLIC_API_MOCK=1` and no `NEXT_PUBLIC_API_URL`, so `lib/api.ts` answers every call from `lib/mock.ts` and never touches the network. No backend, no cold starts; state lives in the tab and resets on reload. Redeploy with `cd frontend && vercel deploy --prod --scope pooyashobbyprojects`.
+It is the frontend alone in mock mode: `NEXT_PUBLIC_API_MOCK=1` and no `NEXT_PUBLIC_API_URL`, so `lib/api.ts` answers every call from `lib/mock.ts` and never touches the network. No backend, no cold starts; state lives in the tab and resets on reload. The project is connected to this repo with Root Directory `frontend`: every push to `main` that touches `frontend/` deploys to production, other pushes are skipped.
 
 The full stack (below) adds the FastAPI backend on Render.
 
